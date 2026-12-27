@@ -75,7 +75,15 @@ function update(dt){
  for(let i=particles.length-1;i>=0;i--){const q=particles[i];q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=100*dt;q.life-=dt;if(q.life<=0)particles.splice(i,1)}
  const target=clamp(p.x-120,0,WORLD-VW);camera+=(target-camera)*Math.min(1,dt*6);shake=Math.max(0,shake-dt*20);
 }
-function tile(x,y,w,h,top='#63bd74',side='#34734f'){ctx.fillStyle=side;ctx.fillRect(x,y,w,h);ctx.fillStyle=top;ctx.fillRect(x,y,w,4);ctx.fillStyle='#9be58a';for(let i=4;i<w;i+=16)ctx.fillRect(x+i,y+4,3,2);ctx.fillStyle='#234d48';for(let i=7;i<w;i+=24)ctx.fillRect(x+i,y+10,4,3)}
+function tile(x,y,w,h,top='#63bd74',side='#34734f'){
+ // Layered 16-bit terrain with repeatable 8px grass and stone texture.
+ ctx.fillStyle='#1d3b42';ctx.fillRect(x,y+Math.max(0,h-3),w,3);
+ ctx.fillStyle=side;ctx.fillRect(x,y,w,h);ctx.fillStyle=top;ctx.fillRect(x,y,w,4);
+ ctx.fillStyle='#a5ef91';ctx.fillRect(x,y,w,1);
+ for(let i=3;i<w;i+=8){const n=(Math.floor(x/8)+Math.floor(i/8))%3;ctx.fillStyle=n===0?'#8bda83':n===1?'#4c9c67':'#6fc77a';ctx.fillRect(x+i,y+5,3,2);if(h>12){ctx.fillStyle='#285b4e';ctx.fillRect(x+i+2,y+9+(n%2)*3,2,2)}}
+ ctx.fillStyle='#d0f58f';for(let i=6;i<w;i+=24)ctx.fillRect(x+i,y+1,2,1);
+ ctx.fillStyle='#234d48';for(let i=11;i<w;i+=32)ctx.fillRect(x+i,y+h-7,4,2);
+}
 function drawWorld(t){
  ctx.fillStyle='#283f78';ctx.fillRect(0,0,VW,VH);
  // layered parallax mountains and clouds
@@ -86,9 +94,28 @@ function drawWorld(t){
  for(let x=20;x<WORLD;x+=230){ctx.fillStyle='#243c63';ctx.fillRect(x,210,9,38);ctx.fillStyle='#386b62';ctx.fillRect(x-9,194,27,18);ctx.fillStyle='#57906d';ctx.fillRect(x-4,185,17,12)}
  for(const p of platforms)tile(p.x,p.y,p.w,p.h);
  // gems
- for(const g of gems)if(!g.got){const bob=reduced.matches?0:Math.sin(t*.005+g.phase)*2;ctx.fillStyle='#2b7eaa';ctx.fillRect(g.x-4,g.y-4+bob,12,12);ctx.fillStyle='#76fff0';ctx.fillRect(g.x-2,g.y-5+bob,8,10);ctx.fillStyle='#eaffff';ctx.fillRect(g.x,g.y-4+bob,3,5)}
+ for(const g of gems)if(!g.got){
+  const bob=reduced.matches?0:Math.round(Math.sin(t*.005+g.phase)*2),x=Math.round(g.x),y=Math.round(g.y+bob);
+  // Faceted cyan crystal with a dark outline and individual pixel highlights.
+  ctx.fillStyle='#164f83';ctx.fillRect(x-1,y-6,10,2);ctx.fillRect(x-3,y-4,14,7);ctx.fillRect(x-1,y+3,10,4);ctx.fillRect(x+1,y+7,6,2);
+  ctx.fillStyle='#2b9fc0';ctx.fillRect(x,y-5,8,2);ctx.fillRect(x-2,y-3,12,5);ctx.fillRect(x,y+2,8,4);ctx.fillRect(x+2,y+6,4,2);
+  ctx.fillStyle='#76fff0';ctx.fillRect(x+1,y-4,4,7);ctx.fillRect(x,y+3,3,2);
+  ctx.fillStyle='#eaffff';ctx.fillRect(x+1,y-4,2,3);ctx.fillRect(x-1,y-2,1,2);
+  ctx.fillStyle='#3dd6e0';ctx.fillRect(x+5,y-2,2,5);ctx.fillRect(x+3,y+4,3,2);
+  if(!reduced.matches&&Math.floor(t/180+g.phase)%4===0){ctx.fillStyle='#fff';ctx.fillRect(x+10,y-7,2,2);ctx.fillRect(x-5,y+4,2,2)}
+ }
  // enemy slimes with simple pixel shading
- for(const e of enemies)if(e.alive){ctx.fillStyle='#513b86';ctx.fillRect(e.x,e.y+4,e.w,e.h-4);ctx.fillStyle='#b18af0';ctx.fillRect(e.x+2,e.y,e.w-4,e.h-3);ctx.fillStyle='#f3e9ff';ctx.fillRect(e.x+3,e.y+5,3,3);ctx.fillRect(e.x+9,e.y+5,3,3);ctx.fillStyle='#29214b';ctx.fillRect(e.x+4,e.y+6,2,2);ctx.fillRect(e.x+10,e.y+6,2,2)}
+ for(const e of enemies)if(e.alive){
+  const ex=Math.round(e.x),ey=Math.round(e.y);
+  // Layered slime sprite with outline, feet, highlights and a readable face.
+  ctx.fillStyle='#30204f';ctx.fillRect(ex+2,ey+5,10,8);ctx.fillRect(ex+4,ey+2,7,11);
+  ctx.fillStyle='#513b86';ctx.fillRect(ex+1,ey+5,12,7);ctx.fillRect(ex+3,ey+2,9,10);
+  ctx.fillStyle='#b18af0';ctx.fillRect(ex+4,ey+2,7,7);ctx.fillRect(ex+2,ey+6,10,5);
+  ctx.fillStyle='#d9b8ff';ctx.fillRect(ex+5,ey+2,4,2);ctx.fillRect(ex+3,ey+5,2,2);
+  ctx.fillStyle='#f3e9ff';ctx.fillRect(ex+3,ey+6,3,3);ctx.fillRect(ex+9,ey+6,3,3);
+  ctx.fillStyle='#29214b';ctx.fillRect(ex+4,ey+7,2,2);ctx.fillRect(ex+10,ey+7,2,2);
+  ctx.fillStyle='#6b4a9d';ctx.fillRect(ex+5,ey+11,5,1);
+ }
  // Midpoint checkpoint flag changes color after activation.
  ctx.fillStyle=checkpoint?'#8fffc1':'#e5d8a3';ctx.fillRect(1210,207,3,41);ctx.fillStyle=checkpoint?'#8fffc1':'#8a9aaf';ctx.fillRect(1213,207,15,10);
  // goal flag
@@ -98,29 +125,33 @@ function drawWorld(t){
  // HUD strip inside playfield
  ctx.fillStyle='#111a3dcc';ctx.fillRect(7,7,130,16);ctx.fillStyle='#fff4d6';ctx.font='8px monospace';ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,18);
 }
-function drawPlayer(t){const p=player;if(!p)return;ctx.save();ctx.translate(Math.round(p.x),Math.round(p.y));if(p.inv>0&&Math.floor(t/80)%2===0)ctx.globalAlpha=.4;
- // scarf + boots + 16-bit hero sprite
- ctx.fillStyle='#653d35';ctx.fillRect(2,17,4,3);ctx.fillRect(8,17,4,3);
- ctx.fillStyle='#315b9c';ctx.fillRect(1,8,11,10);ctx.fillStyle='#4d8bd0';ctx.fillRect(2,8,9,8);
- ctx.fillStyle='#e8b58c';ctx.fillRect(2,1,9,8);ctx.fillStyle='#70452f';ctx.fillRect(1,0,10,3);ctx.fillRect(0,3,3,3);
- ctx.fillStyle='#f8e6bb';ctx.fillRect(p.face>0?8:3,4,2,2);
- ctx.fillStyle='#e04e68';ctx.fillRect(p.face>0?0:9,9,5,3);ctx.fillRect(p.face>0?4:3,11,5,2);
- ctx.restore()}
-function draw(t){ctx.clearRect(0,0,VW,VH);ctx.save();if(shake&&!reduced.matches)ctx.translate(rand(-shake,shake),rand(-shake,shake));drawWorld(t);for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.fillRect(p.x-camera,p.y,3,3)}ctx.globalAlpha=1;ctx.restore();if(state==='paused'){ctx.fillStyle='#111a3dcc';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff4d6';ctx.font='bold 20px monospace';ctx.textAlign='center';ctx.fillText('PAUSED',VW/2,VH/2);ctx.textAlign='left'}}
-function frame(t){
- const rawDt=Math.max((t-last)/1000,0),dt=Math.min(rawDt,.033);
- last=t;
- if(rawDt>0){
-  fpsFrames++;fpsElapsed+=rawDt;
-  if(fpsElapsed>=.5){
-   fps=Math.round(fpsFrames/fpsElapsed);fpsFrames=0;fpsElapsed=0;
-   const counter=$('fpsCounter');if(counter)counter.textContent=fps+' FPS';
-   const debugFps=$('debugFps');if(debugFps)debugFps.textContent=fps;
-  }
- }
- if(state==='playing')update(dt);
- draw(t);
- frameId=requestAnimationFrame(frame);
+function drawPlayer(t){
+ const p=player;if(!p)return;ctx.save();
+ // Detailed 16x24 hero sprite; original 12x20 physics hitbox is unchanged.
+ ctx.translate(Math.round(p.x)-2,Math.round(p.y)-2);
+ if(p.inv>0&&Math.floor(t/80)%2===0)ctx.globalAlpha=.4;
+ const facing=p.face>0;
+ ctx.fillStyle='#17294f';ctx.fillRect(2,22,14,2);
+ ctx.fillStyle='#392b3d';ctx.fillRect(3,19,5,4);ctx.fillRect(10,19,5,4);
+ ctx.fillStyle='#8b5142';ctx.fillRect(4,19,3,2);ctx.fillRect(11,19,3,2);
+ ctx.fillStyle='#d6a45e';ctx.fillRect(3,22,5,1);ctx.fillRect(10,22,5,1);
+ ctx.fillStyle='#203c72';ctx.fillRect(2,9,13,11);
+ ctx.fillStyle='#315b9c';ctx.fillRect(3,9,11,9);
+ ctx.fillStyle='#4d8bd0';ctx.fillRect(4,10,7,6);ctx.fillRect(3,16,2,2);
+ ctx.fillStyle='#24477f';ctx.fillRect(12,11,2,7);
+ ctx.fillStyle='#f1c86e';ctx.fillRect(5,17,7,2);ctx.fillRect(8,17,2,2);
+ ctx.fillStyle='#70452f';ctx.fillRect(3,1,11,9);ctx.fillRect(2,3,2,5);
+ ctx.fillStyle='#e8b58c';ctx.fillRect(4,4,9,6);ctx.fillRect(facing?12:3,6,2,2);
+ ctx.fillStyle='#f4c9a0';ctx.fillRect(5,5,5,3);
+ ctx.fillStyle='#4b3029';ctx.fillRect(3,1,11,3);ctx.fillRect(facing?11:3,3,3,2);
+ ctx.fillStyle='#2b263e';ctx.fillRect(facing?10:5,6,2,2);
+ ctx.fillStyle='#fff0c9';ctx.fillRect(facing?10:5,6,1,1);
+ ctx.fillStyle='#a82f58';ctx.fillRect(facing?1:12,10,4,3);
+ ctx.fillStyle='#e04e68';ctx.fillRect(facing?3:10,10,5,3);
+ ctx.fillStyle='#ff8290';ctx.fillRect(facing?4:10,10,3,1);
+ ctx.fillStyle='#8f294f';ctx.fillRect(facing?0:14,12,3,4);
+ ctx.fillStyle='#e8b58c';ctx.fillRect(facing?13:1,14,2,3);
+ ctx.restore();
 }
 function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
