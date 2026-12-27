@@ -32,7 +32,7 @@ function buildWorld(){
  [[260,235,365],[530,235,750],[900,235,1140],[1290,235,1580],[1740,235,1990],[2150,235,2600]]
  .forEach(([x,y,max])=>enemy(x,y,x,max));
  goal={x:2620,y:178,w:22,h:70};
- checkpoint=0;levelGems=0;chests=[{x:1200,y:230,opened:false},{x:2600,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
+ checkpoint=0;levelGems=0;chests=[{x:1232,y:230,opened:false},{x:2588,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
 }
 function start(){score=0;lives=5;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
 function respawn(){lives--;if(lives<=0){finish(false);return}player.x=checkpoint||28;player.y=180;player.vx=0;player.vy=0;player.inv=1.5;camera=clamp(player.x-100,0,WORLD-VW);hud();beep(150,.16,'sawtooth')}
@@ -117,12 +117,12 @@ function drawWorld(t){
   ctx.fillStyle='#29214b';ctx.fillRect(ex+4,ey+7,2,2);ctx.fillRect(ex+10,ey+7,2,2);
   ctx.fillStyle='#6b4a9d';ctx.fillRect(ex+5,ey+11,5,1);
  }
- // Pixel-art loot chests sit directly beside each flag.
- for(const c of chests)drawChest(c);
- // Midpoint checkpoint flag changes color after activation.
+  // Midpoint checkpoint flag changes color after activation.
  ctx.fillStyle=checkpoint?'#8fffc1':'#e5d8a3';ctx.fillRect(1210,207,3,41);ctx.fillStyle=checkpoint?'#8fffc1':'#8a9aaf';ctx.fillRect(1213,207,15,10);
  // goal flag
  ctx.fillStyle='#e5d8a3';ctx.fillRect(goal.x,goal.y,3,70);ctx.fillStyle='#ffcf66';ctx.fillRect(goal.x+3,goal.y,24,15);ctx.fillStyle='#fff1b3';ctx.fillRect(goal.x+3,goal.y,9,5);
+ // Draw chests in front of flag poles so they remain visible.
+ for(const c of chests)drawChest(c);
  drawPlayer(t);
  ctx.restore();
  // Keep the canvas HUD out of the normal layout; the page header already shows health.
@@ -194,13 +194,15 @@ function frame(t){
  frameId=requestAnimationFrame(frame);
 }
 function closeChestNotice(){const note=$('chestNotice');if(note&&!note.classList.contains('hidden')){note.classList.add('hidden');note.textContent='';return true}return false}
+function openChest(chest){if(!chest)return false;const note=$('chestNotice');if(chest.opened){note.innerHTML='<b>CHEST ALREADY LOOTED</b><br>The supplies have already been collected.<br><small>Press ENTER to close</small>';}else{chest.opened=true;inventory.sword=true;inventory.speed+=2;inventory.chicken+=2;inventory.bread+=3;note.innerHTML='<b>CHEST OPENED!</b><br>Collected: 2 speed potions, stone sword, 2 chicken and 3 bread.<br><small>Press ENTER to close · E near a chest to collect · X: sword · Q: food</small>';beep(520,.12)}note.classList.remove('hidden');return true}
+function nearbyChest(){if(!player)return null;return chests.find(c=>Math.abs((player.x+player.w/2)-(c.x+11))<38&&Math.abs((player.y+player.h/2)-(c.y+9))<48)||null}
 function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
 async function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }
 function updateFullscreenButton(){const active=!!document.fullscreenElement;$('fullscreenBtn').textContent=active?'EXIT FULLSCREEN':'FULL SCREEN';$('fullscreenBtn').setAttribute('aria-pressed',String(active));}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(k==='escape'&&closeChestNotice())return;if(document.fullscreenElement&&k==='escape')return;togglePause();return}if(!e.repeat&&k==='x'&&inventory.sword&&player){swordUntil=performance.now()+220;const target=enemies.find(m=>m.alive&&Math.abs((m.x+7)-(player.x+player.w/2))<27&&Math.abs(m.y-player.y)<22&&(player.face>0?m.x>=player.x:m.x<=player.x));if(target){target.alive=false;score+=200;spawnBurst(target.x+7,target.y,'#c28aff',12);hud();beep(240,.08)}}if(!e.repeat&&k==='e'){if(!closeChestNotice()&&inventory.speed>0){inventory.speed--;speedTimer=8;beep(780,.12)}}if(!e.repeat&&k==='q'){if(inventory.chicken>0&&lives<5){inventory.chicken--;lives=Math.min(5,lives+2);hud()}else if(inventory.bread>0&&lives<5){inventory.bread--;lives=Math.min(5,lives+1);hud()}}keys.add(k)});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(k==='escape'&&closeChestNotice())return;if(document.fullscreenElement&&k==='escape')return;togglePause();return}if(k==='enter'&&!e.repeat){if(closeChestNotice()){e.preventDefault();return}}if(!e.repeat&&k==='x'&&inventory.sword&&player){swordUntil=performance.now()+220;const target=enemies.find(m=>m.alive&&Math.abs((m.x+7)-(player.x+player.w/2))<27&&Math.abs(m.y-player.y)<22&&(player.face>0?m.x>=player.x:m.x<=player.x));if(target){target.alive=false;score+=200;spawnBurst(target.x+7,target.y,'#c28aff',12);hud();beep(240,.08)}}if(!e.repeat&&k==='e'){const chest=nearbyChest();if(chest){openChest(chest);e.preventDefault();return}if($('chestNotice').classList.contains('hidden')&&inventory.speed>0){inventory.speed--;speedTimer=8;beep(780,.12)}}if(!e.repeat&&k==='q'){if(inventory.chicken>0&&lives<5){inventory.chicken--;lives=Math.min(5,lives+2);hud()}else if(inventory.bread>0&&lives<5){inventory.bread--;lives=Math.min(5,lives+1);hud()}}keys.add(k)});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
-canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!player)return;const r=canvas.getBoundingClientRect(),wx=(e.clientX-r.left)*VW/r.width+camera,wy=(e.clientY-r.top)*VH/r.height;const chest=chests.find(c=>Math.abs(wx-(c.x+11))<25&&Math.abs(wy-(c.y+9))<24);if(chest&&!chest.opened){chest.opened=true;inventory.sword=true;inventory.speed=Math.max(inventory.speed,2);inventory.chicken+=2;inventory.bread+=3;const note=$('chestNotice');note.innerHTML='<b>CHEST OPENED!</b><br>Stone sword · 2 speed potions · 2 chicken · 3 bread<br><small>X: sword · E: speed potion · Q: eat food</small>';note.classList.remove('hidden');beep(520,.12)}});window.addEventListener('blur',()=>{keys.clear();touch.clear()});
+canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!player||state!=='playing')return;const r=canvas.getBoundingClientRect(),wx=(e.clientX-r.left)*VW/r.width+camera,wy=(e.clientY-r.top)*VH/r.height;const chest=chests.find(c=>Math.abs(wx-(c.x+11))<28&&Math.abs(wy-(c.y+9))<27);if(chest)openChest(chest)});window.addEventListener('blur',()=>{keys.clear();touch.clear()});
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir==='up'?'jump':b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.add(dir)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>b.addEventListener(type,e=>{e.preventDefault();touch.delete(dir)}))});
 $('startBtn').addEventListener('click',()=>state==='won'?nextLevel():start());
 $('pauseBtn')?.addEventListener('click',togglePause);
