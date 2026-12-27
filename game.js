@@ -125,10 +125,13 @@ function drawWorld(t){
  ctx.fillStyle='#e5d8a3';ctx.fillRect(goal.x,goal.y,3,70);ctx.fillStyle='#ffcf66';ctx.fillRect(goal.x+3,goal.y,24,15);ctx.fillStyle='#fff1b3';ctx.fillRect(goal.x+3,goal.y,9,5);
  drawPlayer(t);
  ctx.restore();
- // Fullscreen-safe HUD: gems, five pixel hearts, and compact inventory.
+ // Keep the canvas HUD out of the normal layout; the page header already shows health.
+ // In fullscreen, draw the complete five-heart HUD directly on the canvas.
+ if(document.fullscreenElement){
  ctx.fillStyle='#111a3de8';ctx.fillRect(7,7,190,34);ctx.fillStyle='#fff4d6';ctx.font='8px monospace';ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,17);
  for(let i=0;i<5;i++)drawHeart(12+i*17,22,i<lives);
  ctx.fillStyle='#fff4d6';ctx.font='7px monospace';ctx.fillText('SWORD '+(inventory.sword?'X':'-')+'  SPEED '+inventory.speed+'  FOOD '+(inventory.chicken+inventory.bread),104,31);
+ }
 }
 function drawHeart(x,y,full){
  const c=full?'#ed1c24':'#45445e',dark=full?'#760b16':'#15172c',light=full?'#ff5260':'#77738d';
