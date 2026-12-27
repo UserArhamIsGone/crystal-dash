@@ -18,7 +18,7 @@ java {
 
 teavm.wasmGC {
     mainClass = "dev.crystaldash.compiler.CrystalDashCompiler"
-    optimization = org.teavm.gradle.api.OptimizationLevel.ADVANCED
+    optimization = org.teavm.gradle.api.OptimizationLevel.AGGRESSIVE
     debugInformation = true
     sourceMap = true
 }
