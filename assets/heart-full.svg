@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><title>Full Minecraft-style pixel heart</title>
+<path fill="#ff0019" d="M2 0h4v2h4V0h4v2h2v8h-2v2h-2v2H6v-2H4v-2H2V8H0V2h2z"/>
+<path fill="#ff0019" d="M2 2h2v2H2zM6 2h4v2H6zM12 2h2v2h-2z"/>
+<path fill="#b00000" d="M0 8h2v2H0zM2 10h2v2H2zM4 12h2v2H4zM6 14h4v2H6zM10 12h2v2h-2zM12 10h2v2h-2zM14 8h2v2h-2z"/>
+<path fill="#fff" d="M2 4h2v2H2z"/>
+</svg>
