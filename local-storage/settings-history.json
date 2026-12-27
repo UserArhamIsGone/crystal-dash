@@ -1,0 +1,15 @@
+{
+  "id": "settings-history",
+  "version": 1,
+  "keyPath": "id",
+  "autoIncrement": false,
+  "description": "Crystal Dash IndexedDB store: settings-history",
+  "indexes": [
+    {
+      "name": "updatedAt",
+      "keyPath": "updatedAt",
+      "unique": false
+    }
+  ],
+  "durability": "relaxed"
+}

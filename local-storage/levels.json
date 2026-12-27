@@ -1,0 +1,15 @@
+{
+  "id": "levels",
+  "version": 1,
+  "keyPath": "id",
+  "autoIncrement": false,
+  "description": "Crystal Dash IndexedDB store: levels",
+  "indexes": [
+    {
+      "name": "updatedAt",
+      "keyPath": "updatedAt",
+      "unique": false
+    }
+  ],
+  "durability": "relaxed"
+}
