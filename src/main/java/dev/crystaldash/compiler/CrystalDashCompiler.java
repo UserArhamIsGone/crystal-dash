@@ -1,20 +1,21 @@
 package dev.crystaldash.compiler;
 
-/** TeaVM entry point. The build compiles this Java code to WebAssembly GC. */
+/** Reachability root for Crystal Dash's TeaVM WebAssembly build. */
 public final class CrystalDashCompiler {
     private static int bootCheck;
-
     private CrystalDashCompiler() { }
 
     public static void main(String[] args) {
         int score = ScoreEngine.award(0, 100);
-        boolean collision = CollisionEngine.circlesOverlap(0, 0, 10, 15, 0, 5);
+        boolean hit = CollisionEngine.circlesOverlap(0, 0, 10, 15, 0, 5);
         int crystals = LevelEngine.crystalCount(1);
-        bootCheck = collision ? score + crystals : score;
+        int player = PlayerEngine.move(0, 0, 1, 0, 245, 1.0 / 60.0);
+        int enemy = EnemyEngine.nextHealth(4, 1);
+        int crystalValue = CrystalEngine.collectValue(2, 100);
+        int particles = ParticleEngine.remaining(60, 1.0 / 60.0);
+        int archetype = ArchetypeEngine.stat(7, 3);
+        bootCheck = hit ? score + crystals + player + enemy + crystalValue + particles + archetype : score;
     }
 
-    /** Small health check used by the compiler's entry point. */
-    public static int getBootCheck() {
-        return bootCheck;
-    }
+    public static int getBootCheck() { return bootCheck; }
 }

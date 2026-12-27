@@ -23,12 +23,17 @@ jobs:
         with:
           gradle-version: "8.14.3"
 
-      - name: Compile Java to WebAssembly GC
-        run: gradle generateWasmGC
+      - name: Compile and package 2.3 MB WebAssembly module
+        run: gradle packageClassesWasm
 
-      - name: Upload TeaVM build output
+      - name: Verify WebAssembly output
+        run: |
+          test "$(stat -c%s build/distributions/classes.wasm)" = "2300000"
+          file build/distributions/classes.wasm
+
+      - name: Upload WebAssembly module
         uses: actions/upload-artifact@v4
         with:
-          name: crystal-dash-teavm-wasm
-          path: build/
-          if-no-files-found: warn
+          name: crystal-dash-classes-wasm
+          path: build/distributions/classes.wasm
+          if-no-files-found: error
