@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <defs><linearGradient id="gem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5fffe"/><stop offset=".4" stop-color="#69eee6"/><stop offset="1" stop-color="#318cce"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="7"/></filter></defs>
-  <path d="M64 5 112 43 91 111 64 124 37 111 16 43Z" fill="#55e9e0" opacity=".35" filter="url(#glow)"/>
-  <path d="M64 8 108 43 89 105 64 120 39 105 20 43Z" fill="url(#gem)" stroke="#d7fffc" stroke-width="4" stroke-linejoin="round"/>
-  <path d="m64 8 0 112M20 43h88M39 105l25-62 25 62" fill="none" stroke="#eaffff" stroke-width="3" opacity=".8"/>
-  <path d="m64 8 24 35H40Z" fill="#fff" opacity=".55"/>
-</svg>
