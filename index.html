@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>Crystal Dash</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Crystal Dash home"><span class="brand-gem">◆</span> CRYSTAL DASH</a>
+      <div class="top-actions"><span class="chip">ARCADE MODE</span><button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♫ Sound: On</button></div>
+    </header>
+    <section class="game-layout">
+      <div class="game-column">
+        <div class="hud">
+          <div><small>CRYSTALS</small><strong id="score">0 <i>/ 10</i></strong></div>
+          <div><small>LEVEL</small><strong id="level">01</strong></div>
+          <div><small>ENERGY</small><strong id="lives" class="hearts">♥ ♥ ♥</strong></div>
+          <div><small>BEST</small><strong id="best">0</strong></div>
+        </div>
+        <div class="stage-wrap">
+          <canvas id="game" width="900" height="560" aria-label="Crystal Dash game area"></canvas>
+          <div id="overlay" class="overlay">
+            <div class="overlay-card">
+              <div class="eyebrow">A LITTLE ARCADE ADVENTURE</div>
+              <div class="hero-gem">◆</div>
+              <h1 id="overlayTitle">Crystal Dash</h1>
+              <p id="overlayText">Collect every crystal, dodge the slimes, and make it to the next level.</p>
+              <button id="startBtn" class="primary-btn">START GAME <span>→</span></button>
+              <div class="key-hint">MOVE WITH <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> OR ARROW KEYS</div>
+            </div>
+          </div>
+        </div>
+        <div class="mobile-controls" aria-label="Touch movement controls">
+          <button data-dir="up" aria-label="Move up">▲</button>
+          <div><button data-dir="left" aria-label="Move left">◀</button><button data-dir="down" aria-label="Move down">▼</button><button data-dir="right" aria-label="Move right">▶</button></div>
+        </div>
+        <div class="below-stage"><span><b class="dot"></b> READY FOR ADVENTURE?</span><span>TIP: KEEP MOVING TO AVOID THE SLIMES</span></div>
+      </div>
+      <aside class="side-panel">
+        <div class="panel-block">
+          <div class="panel-kicker">YOUR MISSION</div>
+          <h2>Gather the<br><em>crystals.</em></h2>
+          <p>Find all glowing crystals in the arena. Every level brings faster slimes and a bigger challenge.</p>
+          <div class="mission-row"><span class="mini-gem">◆</span><span>Crystal collected</span><b>+100</b></div>
+          <div class="mission-row"><span class="mini-slime">●</span><span>Slime collision</span><b class="danger">−1 life</b></div>
+        </div>
+        <div class="panel-block controls-block">
+          <div class="panel-kicker">CONTROLS</div>
+          <div class="control-line"><span>Move</span><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
+          <div class="control-line"><span>Move</span><div><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
+          <div class="control-line"><span>Pause</span><kbd>SPACE</kbd></div>
+        </div>
+        <div class="quote-card"><span>✦</span><p>“A quick dash can make all the difference.”</p><small>— THE CRYSTAL KEEPER</small></div>
+      </aside>
+    </section>
+    <footer>CRYSTAL DASH <span>•</span> BUILT FOR FUN <span>•</span> VERSION 1.0</footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
