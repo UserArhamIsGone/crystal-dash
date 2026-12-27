@@ -193,7 +193,8 @@ function frame(t){
  }
  frameId=requestAnimationFrame(frame);
 }
-function closeChestNotice(){const note=$('chestNotice');if(note&&!note.classList.contains('hidden')){note.classList.add('hidden');note.textContent='';return true}return false}\nfunction togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
+function closeChestNotice(){const note=$('chestNotice');if(note&&!note.classList.contains('hidden')){note.classList.add('hidden');note.textContent='';return true}return false}
+function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
 async function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }
 function updateFullscreenButton(){const active=!!document.fullscreenElement;$('fullscreenBtn').textContent=active?'EXIT FULLSCREEN':'FULL SCREEN';$('fullscreenBtn').setAttribute('aria-pressed',String(active));}
