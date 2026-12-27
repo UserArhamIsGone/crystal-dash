@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 16 16" shape-rendering="crispEdges"><title>deep-water-ripple</title><g transform-origin="8 8"><image href="../deep-water.svg" xlink:href="../deep-water.svg" width="16" height="16"/><animate attributeName="opacity" values="0.5;1;0.5" dur="1.4s" repeatCount="indefinite"/></g></svg>
