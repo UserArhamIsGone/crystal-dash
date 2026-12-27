@@ -167,6 +167,6 @@ $('debugToggle')?.addEventListener('click',toggleDebug);
 document.addEventListener('fullscreenchange',updateFullscreenButton);
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ Sound: On':'♫ Sound: Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep()});
 window.addEventListener('crystaldashdbready',async()=>{try{const s=await window.CrystalDashDB.get('scores','best');if(s&&s.value>best){best=s.value;hud()}}catch{}});
-readBest();player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();draw(0);frameId=requestAnimationFrame(t=>{last=t;frame(t)});
+readBest();hud();player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();draw(0);frameId=requestAnimationFrame(t=>{last=t;frame(t)});
 window.addEventListener('pagehide',()=>{cancelAnimationFrame(frameId);keys.clear();touch.clear()});
 })();
