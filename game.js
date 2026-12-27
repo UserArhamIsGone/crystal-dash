@@ -7,7 +7,7 @@ canvas.width=VW;canvas.height=VH;ctx.imageSmoothingEnabled=false;
 const keys=new Set(),touch=new Set();
 let state='menu',level=1,score=0,lives=3,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;
 let fps=0,fpsFrames=0,fpsElapsed=0,debugVisible=false;
-let player,platforms=[],gems=[],enemies=[],particles=[],goal=null,checkpoint=0,levelGems=0,jumpWasDown=false;
+let player,platforms=[],gems=[],enemies=[],particles=[],goal=null,checkpoint=0,levelGems=0,jumpWasDown=false;\nlet chests=[],inventory={sword:false,speed:0,chicken:0,bread:0},speedTimer=0,swordUntil=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function beep(f=500,d=.07,type='square'){if(!soundOn)return;try{audio||=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
@@ -31,7 +31,7 @@ function buildWorld(){
  [[260,235,365],[530,235,750],[900,235,1140],[1290,235,1580],[1740,235,1990],[2150,235,2600]]
  .forEach(([x,y,max])=>enemy(x,y,x,max));
  goal={x:2620,y:178,w:22,h:70};
- checkpoint=0;levelGems=0;
+ checkpoint=0;levelGems=0;chests=[{x:1200,y:230,opened:false},{x:2600,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
 }
 function start(){score=0;lives=3;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
 function respawn(){lives--;if(lives<=0){finish(false);return}player.x=checkpoint||28;player.y=180;player.vx=0;player.vy=0;player.inv=1.5;camera=clamp(player.x-100,0,WORLD-VW);hud();beep(150,.16,'sawtooth')}
@@ -45,16 +45,16 @@ function inputAxis(){let x=0;if(keys.has('arrowleft')||keys.has('a')||touch.has(
 function jumpPressed(){const pad=activePad();return keys.has(' ')||keys.has('arrowup')||keys.has('w')||keys.has('z')||touch.has('jump')||!!(pad&&(pad.buttons?.[0]?.pressed||pad.buttons?.[12]?.pressed))}
 function update(dt){
  const axis=inputAxis(),p=player;
- p.vx=axis*104;if(axis)p.face=Math.sign(axis);
+ p.vx=axis*(speedTimer>0?150:104);if(axis)p.face=Math.sign(axis);
  if(p.onGround)p.coyote=.105;else p.coyote=Math.max(0,p.coyote-dt);
  const held=jumpPressed();
  // Buffer only the initial press: holding jump must not auto-bounce on landing.
  if(held&&!jumpWasDown)p.jumpBuffer=.12;else p.jumpBuffer=Math.max(0,p.jumpBuffer-dt);
  jumpWasDown=held;
- if(p.jumpBuffer>0&&p.coyote>0){p.vy=-310;p.onGround=false;p.coyote=0;p.jumpBuffer=0;beep(300,.045)}
+ if(p.jumpBuffer>0&&p.coyote>0){p.vy=-350;p.onGround=false;p.coyote=0;p.jumpBuffer=0;beep(300,.045)}
  // Variable jump height: releasing jump cuts upward velocity.
  if(!held&&p.vy< -110)p.vy*=.78;
- p.vy=Math.min(390,p.vy+GRAVITY*dt);
+ p.vy=Math.min(390,p.vy+GRAVITY*dt);speedTimer=Math.max(0,speedTimer-dt);
  let nx=p.x+p.vx*dt;
  if(!solidAt(nx,p.y,p.w,p.h))p.x=nx;else p.vx=0;
  let ny=p.y+p.vy*dt;p.onGround=false;
@@ -116,7 +116,7 @@ function drawWorld(t){
   ctx.fillStyle='#29214b';ctx.fillRect(ex+4,ey+7,2,2);ctx.fillRect(ex+10,ey+7,2,2);
   ctx.fillStyle='#6b4a9d';ctx.fillRect(ex+5,ey+11,5,1);
  }
- // Midpoint checkpoint flag changes color after activation.
+ // Pixel-art loot chests sit directly beside each flag.\n for(const c of chests)drawChest(c);\n // Midpoint checkpoint flag changes color after activation.
  ctx.fillStyle=checkpoint?'#8fffc1':'#e5d8a3';ctx.fillRect(1210,207,3,41);ctx.fillStyle=checkpoint?'#8fffc1':'#8a9aaf';ctx.fillRect(1213,207,15,10);
  // goal flag
  ctx.fillStyle='#e5d8a3';ctx.fillRect(goal.x,goal.y,3,70);ctx.fillStyle='#ffcf66';ctx.fillRect(goal.x+3,goal.y,24,15);ctx.fillStyle='#fff1b3';ctx.fillRect(goal.x+3,goal.y,9,5);
@@ -125,7 +125,7 @@ function drawWorld(t){
  // HUD strip inside playfield
  ctx.fillStyle='#111a3dcc';ctx.fillRect(7,7,130,16);ctx.fillStyle='#fff4d6';ctx.font='8px monospace';ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,18);
 }
-function drawPlayer(t){
+function drawHeart(x,y,full){\n const c=full?'#ed1c24':'#45445e',dark=full?'#760b16':'#15172c',light=full?'#ff5260':'#77738d';\n ctx.fillStyle=dark;ctx.fillRect(x+1,y+1,5,2);ctx.fillRect(x+10,y+1,5,2);ctx.fillRect(x,y+3,16,6);ctx.fillRect(x+2,y+9,12,2);ctx.fillRect(x+4,y+11,8,2);ctx.fillRect(x+6,y+13,4,2);\n ctx.fillStyle=c;ctx.fillRect(x+2,y+2,5,5);ctx.fillRect(x+9,y+2,5,5);ctx.fillRect(x+1,y+4,14,5);ctx.fillRect(x+3,y+9,10,2);ctx.fillRect(x+5,y+11,6,2);ctx.fillStyle=light;ctx.fillRect(x+3,y+3,3,2);ctx.fillRect(x+10,y+3,2,2);if(full){ctx.fillStyle='#fff';ctx.fillRect(x+3,y+3,2,2)}\n}\nfunction drawChest(c){const x=Math.round(c.x),y=Math.round(c.y);ctx.fillStyle='#3b2117';ctx.fillRect(x,y+4,22,12);ctx.fillStyle=c.opened?'#70411e':'#a85d24';ctx.fillRect(x+1,y+5,20,9);ctx.fillStyle='#e3a34b';ctx.fillRect(x+2,y+5,18,3);ctx.fillStyle='#6a351b';ctx.fillRect(x+1,y+9,20,2);ctx.fillStyle='#f2c45e';ctx.fillRect(x+9,y+8,4,4);ctx.fillStyle='#3b2117';ctx.fillRect(x+10,y+9,2,2);if(c.opened){ctx.fillStyle='#211326';ctx.fillRect(x+2,y+2,18,4);ctx.fillStyle='#d18b3e';ctx.fillRect(x+3,y+1,16,2)}}\nfunction drawPlayer(t){
  const p=player;if(!p)return;ctx.save();
  // Detailed 16x24 hero sprite; original 12x20 physics hitbox is unchanged.
  ctx.translate(Math.round(p.x)-2,Math.round(p.y)-2);
@@ -182,8 +182,8 @@ function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
 async function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }
 function updateFullscreenButton(){const active=!!document.fullscreenElement;$('fullscreenBtn').textContent=active?'EXIT FULLSCREEN':'FULL SCREEN';$('fullscreenBtn').setAttribute('aria-pressed',String(active));}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(document.fullscreenElement&&k==='escape')return;togglePause();return}keys.add(k)});
-window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();touch.clear()});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(document.fullscreenElement&&k==='escape')return;togglePause();return}if(!e.repeat&&k==='x'&&inventory.sword&&player){swordUntil=performance.now()+220;const target=enemies.find(m=>m.alive&&Math.abs((m.x+7)-(player.x+player.w/2))<27&&Math.abs(m.y-player.y)<22&&(player.face>0?m.x>=player.x:m.x<=player.x));if(target){target.alive=false;score+=200;spawnBurst(target.x+7,target.y,'#c28aff',12);hud();beep(240,.08)}}if(!e.repeat&&k==='e'&&inventory.speed>0){inventory.speed--;speedTimer=8;beep(780,.12)}if(!e.repeat&&k==='q'){if(inventory.chicken>0&&lives<5){inventory.chicken--;lives=Math.min(5,lives+2);hud()}else if(inventory.bread>0&&lives<5){inventory.bread--;lives=Math.min(5,lives+1);hud()}}keys.add(k)});
+window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));\ncanvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!player)return;const r=canvas.getBoundingClientRect(),wx=(e.clientX-r.left)*VW/r.width+camera,wy=(e.clientY-r.top)*VH/r.height;const chest=chests.find(c=>Math.abs(wx-(c.x+11))<25&&Math.abs(wy-(c.y+9))<24);if(chest){chest.opened=true;inventory.sword=true;inventory.speed=Math.max(inventory.speed,2);inventory.chicken+=2;inventory.bread+=3;const note=$('chestNotice');note.innerHTML='<b>CHEST OPENED!</b><br>Stone sword · 2 speed potions · 2 chicken · 3 bread<br><small>X: sword · E: speed potion · Q: eat food</small>';note.classList.remove('hidden');beep(520,.12)}});window.addEventListener('blur',()=>{keys.clear();touch.clear()});
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir==='up'?'jump':b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.add(dir)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>b.addEventListener(type,e=>{e.preventDefault();touch.delete(dir)}))});
 $('startBtn').addEventListener('click',()=>state==='won'?nextLevel():start());
 $('pauseBtn')?.addEventListener('click',togglePause);

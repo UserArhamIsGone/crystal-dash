@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><title>Empty pixel heart</title>
-<path fill="#34263f" d="M2 0h4v2h4V0h4v2h2v8h-2v2h-2v2H6v-2H4v-2H2V8H0V2h2z"/>
-<path fill="#51405a" d="M2 2h4v2H2zM10 2h4v2h-4zM2 4h12v4H2zM4 8h8v2H4z"/>
-<path fill="#241a31" d="M0 8h2v2H0zM2 10h2v2H2zM4 12h2v2H4zM6 14h4v2H6zM10 12h2v2h-2zM12 10h2v2h-2zM14 8h2v2h-2z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges"><path fill="#15172c" d="M1 3h2V1h5v2h2V1h5v2h2v6h-2v2h-2v2h-2v2H7v-2H5v-2H3V9H1z"/><path fill="#45445e" d="M2 3h5v2h2V3h5v5h-2v2h-2v2H8v-2H6V8H2z"/><path fill="#77738d" d="M3 3h3v2H3zM10 3h3v2h-3z"/><path fill="#29283e" d="M2 8h3v2h2v2h2v2H7v-2H5v-2H3V9H2z"/></svg>
