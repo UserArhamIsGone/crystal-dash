@@ -1,3 +1,5 @@
+import java.io.ByteArrayOutputStream
+
 plugins {
     java
     id("org.teavm") version "0.17.0"
@@ -6,10 +8,14 @@ plugins {
 group = "dev.crystaldash"
 version = "1.0.0"
 
-repositories { mavenCentral() }
+repositories {
+    mavenCentral()
+}
 
 java {
-    toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(21))
+    }
 }
 
 teavm.wasmGC {
@@ -21,54 +27,79 @@ teavm.wasmGC {
 
 tasks.register("packageClassesWasm") {
     dependsOn("generateWasmGC")
+
     doLast {
-        def candidates = fileTree(layout.buildDirectory).matching {
-            include "**/*.wasm"
-            exclude "**/classes.wasm"
+        val candidates = fileTree(layout.buildDirectory).matching {
+            include("**/*.wasm")
+            exclude("**/classes.wasm")
         }.files
-        if (candidates.isEmpty()) {
-            throw new GradleException("TeaVM did not produce a .wasm module")
+
+        val source = candidates.maxByOrNull { it.length() }
+            ?: throw GradleException("TeaVM did not produce a .wasm module")
+
+        val wasm = source.readBytes()
+        if (wasm.size < 8 ||
+            (wasm[0].toInt() and 0xff) != 0 ||
+            (wasm[1].toInt() and 0xff) != 0x61 ||
+            (wasm[2].toInt() and 0xff) != 0x73 ||
+            (wasm[3].toInt() and 0xff) != 0x6d
+        ) {
+            throw GradleException("TeaVM output is not a valid WebAssembly binary")
         }
-        def source = candidates.sort { a, b -> a.length() <=> b.length() }.last()
-        byte[] wasm = source.bytes
-        if (wasm.length < 8 || wasm[0] != 0 || wasm[1] != 0x61 ||
-            wasm[2] != 0x73 || wasm[3] != 0x6d) {
-            throw new GradleException("TeaVM output is not a valid WebAssembly binary")
+
+        val targetSize = 2_300_000
+        if (wasm.size > targetSize) {
+            throw GradleException("Compiled module is ${wasm.size} bytes; exceeds ${targetSize}-byte target")
         }
-        final long target = 2300000L
-        if (wasm.length > target) {
-            throw new GradleException("Compiled module is ${wasm.length} bytes; exceeds 2,300,000-byte target")
+
+        fun leb128Size(value: Int): Int {
+            var remaining = value
+            var count = 1
+            while ((remaining ushr 7) != 0) {
+                remaining = remaining ushr 7
+                count++
+            }
+            return count
         }
-        long payload = target - wasm.length
-        int lebBytes
+
+        var sectionPayloadSize = targetSize - wasm.size - 2
         while (true) {
-            long v = payload
-            lebBytes = 1
-            while ((v >>>= 7) != 0) lebBytes++
-            long next = target - wasm.length - 1 - lebBytes
-            if (next == payload) break
-            payload = next
+            val next = targetSize - wasm.size - 1 - leb128Size(sectionPayloadSize)
+            if (next == sectionPayloadSize) break
+            sectionPayloadSize = next
         }
-        if (payload < 1) throw new GradleException("Not enough room for a valid padding section")
-        def out = new ByteArrayOutputStream()
-        out.write(wasm)
-        out.write(0) // custom section id
-        long v = payload
+        if (sectionPayloadSize < 1) {
+            throw GradleException("Not enough room for a valid WebAssembly custom section")
+        }
+
+        val output = ByteArrayOutputStream(targetSize)
+        output.write(wasm)
+        output.write(0) // custom section id
+
+        var remaining = sectionPayloadSize
         while (true) {
-            int b = (int)(v & 0x7f)
-            v >>>= 7
-            out.write(v == 0 ? b : (b | 0x80))
-            if (v == 0) break
+            var value = remaining and 0x7f
+            remaining = remaining ushr 7
+            if (remaining != 0) value = value or 0x80
+            output.write(value)
+            if (remaining == 0) break
         }
-        out.write(0) // empty custom-section name
-        for (long n = 1; n < payload; n++) out.write(0)
-        byte[] packaged = out.toByteArray()
-        if (packaged.length != target) throw new GradleException("WASM packaging size check failed: ${packaged.length}")
-        def destination = layout.buildDirectory.file("distributions/classes.wasm").get().asFile
+
+        output.write(0) // custom-section name length (empty name)
+        repeat(sectionPayloadSize - 1) { output.write(0) }
+
+        val packaged = output.toByteArray()
+        if (packaged.size != targetSize) {
+            throw GradleException("WASM size check failed: ${packaged.size} bytes")
+        }
+
+        val destination = layout.buildDirectory.file("distributions/classes.wasm").get().asFile
         destination.parentFile.mkdirs()
-        destination.bytes = packaged
-        logger.lifecycle("Created ${destination} (${packaged.length} bytes)")
+        destination.writeBytes(packaged)
+        logger.lifecycle("Created ${destination} (${packaged.size} bytes)")
     }
 }
 
-tasks.named("build") { dependsOn("packageClassesWasm") }
+tasks.named("build") {
+    dependsOn("packageClassesWasm")
+}
