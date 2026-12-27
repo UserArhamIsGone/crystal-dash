@@ -23,3 +23,13 @@ body{background:#100d2b;color:var(--white);font-family:'VT323',monospace;font-si
 .below-stage{font-size:8px}.dot{border-radius:0}.panel-block h2{font:18px/1.6 'Press Start 2P',monospace;letter-spacing:-.05em}.panel-block h2 em{color:#63f5e6}.mission-row{border-top:2px solid #55458d}.mission-row b{font:10px 'Press Start 2P',monospace}.quote-card{background:#30245f}.quote-card>span{color:#ffda70}.quote-card small{font-size:7px;color:#b4a8dc}footer{border-top:3px solid #55458d;color:#a99bd3;font-size:7px}
 .mobile-controls button{border:3px solid #806ac0;border-radius:0;background:#352765;box-shadow:3px 3px 0 #100d2b;font-family:'Press Start 2P',monospace}
 @media(max-width:560px){.brand{font-size:8px}.hud strong{font-size:9px}.hud small{font-size:7px}.overlay-card{padding:16px}.eyebrow{font-size:7px}h1{font-size:18px}.key-hint{font-size:7px}}
+
+/* Crystal Dash arcade upgrade */
+.game-actions{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:8px 2px;color:#a99bd3;font:8px/1.8 'Press Start 2P',monospace}
+.secondary-btn{border:2px solid #806ac0;background:#352765;color:#fff4d6;padding:9px 13px;border-radius:0;box-shadow:3px 3px 0 #100d2b;font:8px 'Press Start 2P',monospace;cursor:pointer}
+.secondary-btn:hover,.secondary-btn:focus-visible{background:#55418f;outline:2px solid #63f5e6;outline-offset:3px}
+.controller-note{margin:12px 0 0!important;color:#a99bd3!important;font-size:17px!important}
+button:focus-visible,a:focus-visible{outline:3px solid #63f5e6;outline-offset:3px}
+button{touch-action:manipulation}
+@media(max-width:560px){.game-actions{font-size:7px}.secondary-btn{padding:10px}.game-actions span{font-size:6px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
