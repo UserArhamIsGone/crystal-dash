@@ -1,21 +1,6 @@
 name: TeaVM WebAssembly build
 
-on:
-  push:
-    paths:
-      - 'src/main/java/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/teavm-build.yml'
-  pull_request:
-    paths:
-      - 'src/main/java/**'
-      - 'build.gradle.kts'
-      - 'settings.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/teavm-build.yml'
-  workflow_dispatch:
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -24,17 +9,24 @@ jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+          java-version: "21"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: "8.14.3"
+
       - name: Compile Java to WebAssembly GC
         run: gradle generateWasmGC
-      - name: Upload TeaVM output
+
+      - name: Upload TeaVM build output
         uses: actions/upload-artifact@v4
         with:
           name: crystal-dash-teavm-wasm
