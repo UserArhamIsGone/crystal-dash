@@ -38,3 +38,25 @@ Made for fun.
 - `local-storage/` contains 81 JSON store descriptors plus the IndexedDB bootstrap. The browser creates the database and its object stores on first launch.
 - Best-score data is saved in IndexedDB, with `localStorage` retained as a compatibility fallback.
 - WebAssembly Text files are source files; the browser loads the compiled `.wasm` binaries.
+
+
+## Optional Java and TeaVM compiler
+
+The repository also includes a Gradle-based Java toolchain that compiles the Crystal Dash engine helpers to **WebAssembly GC** with TeaVM 0.17.0.
+
+### Requirements
+
+- JDK 21
+- Gradle 8.14.3 or newer compatible with the configured TeaVM plugin
+
+### Compile
+
+Run this from the repository root:
+
+```sh
+gradle generateWasmGC
+```
+
+The `.github/workflows/teavm-build.yml` workflow runs the same compilation on pushes, pull requests, and manual dispatches, then uploads the generated build directory as a workflow artifact. The existing static browser game remains runnable without Gradle; the Java compiler project is an optional build path.
+
+Java sources are in `src/main/java/dev/crystaldash/compiler/`, and TeaVM settings are in `build.gradle.kts`.
