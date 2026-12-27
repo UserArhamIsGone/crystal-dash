@@ -20,7 +20,7 @@ teavm.wasmGC {
     mainClass = "dev.crystaldash.compiler.CrystalDashCompiler"
     optimization = org.teavm.gradle.api.OptimizationLevel.ADVANCED
     debugInformation = true
-    sourceMaps = true
+    sourceMap = true
 }
 
 tasks.named("build") {
