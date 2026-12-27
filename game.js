@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const VW=450,VH=280,WORLD=2700,TILE=16,GRAVITY=900;
 canvas.width=VW;canvas.height=VH;ctx.imageSmoothingEnabled=false;
 const keys=new Set(),touch=new Set();
-let state='menu',level=1,score=0,lives=3,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;
+let state='menu',level=1,score=0,lives=5,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;
 let fps=0,fpsFrames=0,fpsElapsed=0,debugVisible=false;
 let player,platforms=[],gems=[],enemies=[],particles=[],goal=null,checkpoint=0,levelGems=0,jumpWasDown=false;
 let chests=[],inventory={sword:false,speed:0,chicken:0,bread:0},speedTimer=0,swordUntil=0;
@@ -34,7 +34,7 @@ function buildWorld(){
  goal={x:2620,y:178,w:22,h:70};
  checkpoint=0;levelGems=0;chests=[{x:1200,y:230,opened:false},{x:2600,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
 }
-function start(){score=0;lives=3;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
+function start(){score=0;lives=5;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
 function respawn(){lives--;if(lives<=0){finish(false);return}player.x=checkpoint||28;player.y=180;player.vx=0;player.vy=0;player.inv=1.5;camera=clamp(player.x-100,0,WORLD-VW);hud();beep(150,.16,'sawtooth')}
 function finish(win){state=win?'won':'over';if(score>best){best=score;saveBest()}hud();overlay(win?'STAGE CLEAR!':'GAME OVER',win?'You reached the crystal gate! Ready for the next stage?':'You ran out of energy. Try the jumps again! ',win?'NEXT STAGE →':'RETRY →');beep(win?880:130,.2)}
 function nextLevel(){level++;lives=Math.min(5,lives+1);player.x=28;player.y=190;player.vx=0;player.vy=0;player.inv=1;buildWorld();state='playing';$('overlay').classList.add('hidden');hud();last=performance.now()}
