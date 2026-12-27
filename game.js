@@ -8,19 +8,20 @@ const keys=new Set(),touch=new Set();
 let state='menu',level=1,score=0,lives=5,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;
 let fps=0,fpsFrames=0,fpsElapsed=0,debugVisible=false;
 let player,platforms=[],gems=[],enemies=[],particles=[],goal=null,checkpoint=0,levelGems=0,jumpWasDown=false;
-let chests=[],inventory={sword:false,speed:0,chicken:0,bread:0},speedTimer=0,swordUntil=0;
+let chests=[],lavaPits=[],lavaDamageTimer=0,inventory={sword:false,speed:0,chicken:0,bread:0},speedTimer=0,swordUntil=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function beep(f=500,d=.07,type='square'){if(!soundOn)return;try{audio||=new(window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.025,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch{}}
 function readBest(){try{best=Number(localStorage.getItem('crystalDashBest'))||0}catch{best=0}$('best').textContent=best}
-function hud(){$('score').innerHTML=score+' <i>PTS</i>';$('level').textContent=String(level).padStart(2,'0');$('lives').innerHTML=Array.from({length:5},(_,i)=>'<img src="assets/heart-'+(i<lives?'full':'empty')+'.svg?v=7" alt="">').join('');$('lives').setAttribute('aria-label',lives+' of 5 lives');$('best').textContent=best}
+function hud(){$('score').innerHTML=score+' <i>PTS</i>';$('level').textContent=String(level).padStart(2,'0');$('lives').innerHTML=Array.from({length:10},(_,i)=>'<img src="assets/heart-'+(i<lives?'full':'empty')+'.svg?v=7" alt="">').join('');$('lives').setAttribute('aria-label',lives+' of 10 hearts');$('best').textContent=best}
 function overlay(title,msg,button){$('overlayTitle').textContent=title;$('overlayText').textContent=msg;$('startBtn').textContent=button;$('overlay').classList.remove('hidden')}
 function saveBest(){try{localStorage.setItem('crystalDashBest',String(best))}catch{}window.CrystalDashDB?.put('scores',{id:'best',value:best,updatedAt:Date.now()}).catch(()=>{})}
 function rect(x,y,w,h,type){platforms.push({x,y,w,h,type})}
 function gem(x,y){gems.push({x,y,got:false,phase:rand(0,6)})}
 function enemy(x,y,min,max){enemies.push({x,y,w:14,h:13,vx:rand(24,38),min,max,alive:true,phase:rand(0,6)})}
 function buildWorld(){
- platforms=[];gems=[];enemies=[];particles=[];
+ platforms=[];gems=[];enemies=[];particles=[];lavaDamageTimer=0;
+ lavaPits=[{x:390,w:40},{x:780,w:45},{x:1175,w:45},{x:1630,w:45},{x:2025,w:45}];
  // Ground is intentionally interrupted to make jumping and route planning essential.
  rect(0,248,390,32,'ground');rect(430,248,350,32,'ground');rect(825,248,350,32,'ground');
  rect(1220,248,410,32,'ground');rect(1675,248,350,32,'ground');rect(2070,248,630,32,'ground');
@@ -34,10 +35,10 @@ function buildWorld(){
  goal={x:2620,y:178,w:22,h:70};
  checkpoint=0;levelGems=0;chests=[{x:1232,y:230,opened:false},{x:2588,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
 }
-function start(){score=0;lives=5;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
+function start(){score=0;lives=10;level=1;camera=0;jumpWasDown=false;player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();state='playing';$('overlay').classList.add('hidden');keys.clear();touch.clear();last=performance.now();hud();beep(660,.12)}
 function respawn(){lives--;if(lives<=0){finish(false);return}player.x=checkpoint||28;player.y=180;player.vx=0;player.vy=0;player.inv=1.5;camera=clamp(player.x-100,0,WORLD-VW);hud();beep(150,.16,'sawtooth')}
 function finish(win){state=win?'won':'over';if(score>best){best=score;saveBest()}hud();overlay(win?'STAGE CLEAR!':'GAME OVER',win?'You reached the crystal gate! Ready for the next stage?':'You ran out of energy. Try the jumps again! ',win?'NEXT STAGE →':'RETRY →');beep(win?880:130,.2)}
-function nextLevel(){level++;lives=Math.min(5,lives+1);player.x=28;player.y=190;player.vx=0;player.vy=0;player.inv=1;buildWorld();state='playing';$('overlay').classList.add('hidden');hud();last=performance.now()}
+function nextLevel(){level++;lives=Math.min(10,lives+1);player.x=28;player.y=190;player.vx=0;player.vy=0;player.inv=1;buildWorld();state='playing';$('overlay').classList.add('hidden');hud();last=performance.now()}
 function solidAt(x,y,w,h){return platforms.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y)}
 function onPlatform(){return platforms.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&Math.abs(player.y+player.h-p.y)<2)}
 function spawnBurst(x,y,color,n=9){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),v=rand(20,90),life=rand(.2,.5);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,max:life,color})}}
@@ -63,6 +64,8 @@ function update(dt){
    p.y=ny;
    if(p.vy>=0&&onPlatform()){const plat=platforms.filter(q=>p.x+p.w>q.x&&p.x<q.x+q.w&&Math.abs(p.y+p.h-q.y)<2).sort((a,b)=>a.y-b.y)[0];if(plat){p.y=plat.y-p.h;p.vy=0;p.onGround=true;}}
  }else if(p.vy>0){const hit=platforms.filter(q=>p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h<=q.y+8&&p.y+p.h+p.vy*dt>=q.y).sort((a,b)=>a.y-b.y)[0];if(hit){p.y=hit.y-p.h;p.vy=0;p.onGround=true}}else{p.vy=0}
+ const lava=lavaPits.find(h=>p.x+p.w>h.x&&p.x<h.x+h.w&&p.y+p.h>=240&&p.y<252);
+ if(lava){if(p.y+p.h>244){p.y=244-p.h;p.vy=0;p.onGround=true}lavaDamageTimer+=dt;if(lavaDamageTimer>=.5){const damage=Math.floor(lavaDamageTimer/.5);lavaDamageTimer-=damage*.5;lives=Math.max(0,lives-damage);hud();beep(115,.07,'sawtooth');if(lives<=0){finish(false);return}}}else lavaDamageTimer=0;
  if(p.y>VH+100){respawn();return}
  p.x=clamp(p.x,0,WORLD-p.w);p.inv=Math.max(0,p.inv-dt);
  // A permanent midpoint checkpoint makes the long stage fairer on later attempts.
@@ -94,6 +97,8 @@ function drawWorld(t){
  // background scenery
  for(let x=20;x<WORLD;x+=230){ctx.fillStyle='#243c63';ctx.fillRect(x,210,9,38);ctx.fillStyle='#386b62';ctx.fillRect(x-9,194,27,18);ctx.fillStyle='#57906d';ctx.fillRect(x-4,185,17,12)}
  for(const p of platforms)tile(p.x,p.y,p.w,p.h);
+ // Animated lava pools fill every ground gap.
+ for(const h of lavaPits){const x=h.x;ctx.fillStyle='#541b24';ctx.fillRect(x,244,h.w,4);ctx.fillStyle='#e33c20';ctx.fillRect(x,240,h.w,5);ctx.fillStyle='#ff9b28';for(let q=0;q<h.w;q+=12){const wave=Math.round(Math.sin(t*.008+q*.3)*2);ctx.fillRect(x+q,241+wave,7,2);ctx.fillStyle='#ffe06a';ctx.fillRect(x+q+2,240+wave,3,1);ctx.fillStyle='#ff9b28'}ctx.fillStyle='#a92a20';ctx.fillRect(x,247,h.w,1)}
  // gems
  for(const g of gems)if(!g.got){
   const bob=reduced.matches?0:Math.round(Math.sin(t*.005+g.phase)*2),x=Math.round(g.x),y=Math.round(g.y+bob);
@@ -129,7 +134,7 @@ function drawWorld(t){
  // In fullscreen, draw the complete five-heart HUD directly on the canvas.
  if(document.fullscreenElement){
  ctx.fillStyle='#111a3de8';ctx.fillRect(7,7,190,34);ctx.fillStyle='#fff4d6';ctx.font='8px monospace';ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,17);
- for(let i=0;i<5;i++)drawHeart(12+i*17,22,i<lives);
+ for(let i=0;i<10;i++)drawHeart(12+i*17,22,i<lives);
  ctx.fillStyle='#fff4d6';ctx.font='7px monospace';ctx.fillText('SWORD '+(inventory.sword?'X':'-')+'  SPEED '+inventory.speed+'  FOOD '+(inventory.chicken+inventory.bread),104,31);
  }
 }
