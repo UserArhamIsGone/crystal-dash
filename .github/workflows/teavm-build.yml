@@ -24,7 +24,7 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Compile and package 2.3 MB WebAssembly module
-        run: gradle packageClassesWasm
+        run: gradle --no-configuration-cache packageClassesWasm
 
       - name: Verify WebAssembly output
         run: |
