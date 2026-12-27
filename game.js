@@ -39,8 +39,9 @@ function nextLevel(){level++;lives=Math.min(5,lives+1);player.x=28;player.y=190;
 function solidAt(x,y,w,h){return platforms.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y)}
 function onPlatform(){return platforms.some(p=>player.x+player.w>p.x&&player.x<p.x+p.w&&Math.abs(player.y+player.h-p.y)<2)}
 function spawnBurst(x,y,color,n=9){for(let i=0;i<n;i++){const a=rand(0,Math.PI*2),v=rand(20,90),life=rand(.2,.5);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,max:life,color})}}
-function inputAxis(){let x=0;if(keys.has('arrowleft')||keys.has('a')||touch.has('left'))x--;if(keys.has('arrowright')||keys.has('d')||touch.has('right'))x++;const pad=navigator.getGamepads?.()[0];if(pad&&Math.abs(pad.axes[0])>.2)x=pad.axes[0];return clamp(x,-1,1)}
-function jumpPressed(){return keys.has(' ')||keys.has('arrowup')||keys.has('w')||keys.has('z')||touch.has('jump')}
+function activePad(){return navigator.getGamepads?.().find(p=>p&&p.connected)||null}
+function inputAxis(){let x=0;if(keys.has('arrowleft')||keys.has('a')||touch.has('left'))x--;if(keys.has('arrowright')||keys.has('d')||touch.has('right'))x++;const pad=activePad();if(pad){const stick=pad.axes?.[0]||0;const dpad=(pad.buttons?.[15]?.pressed?1:0)-(pad.buttons?.[14]?.pressed?1:0);if(Math.abs(stick)>.2)x=stick;else if(dpad)x=dpad}return clamp(x,-1,1)}
+function jumpPressed(){const pad=activePad();return keys.has(' ')||keys.has('arrowup')||keys.has('w')||keys.has('z')||touch.has('jump')||!!(pad&&(pad.buttons?.[0]?.pressed||pad.buttons?.[12]?.pressed))}
 function update(dt){
  const axis=inputAxis(),p=player;
  p.vx=axis*104;if(axis)p.face=Math.sign(axis);
@@ -59,8 +60,10 @@ function update(dt){
  }else if(p.vy>0){const hit=platforms.filter(q=>p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h<=q.y+8&&p.y+p.h+p.vy*dt>=q.y).sort((a,b)=>a.y-b.y)[0];if(hit){p.y=hit.y-p.h;p.vy=0;p.onGround=true}}else{p.vy=0}
  if(p.y>VH+100){respawn();return}
  p.x=clamp(p.x,0,WORLD-p.w);p.inv=Math.max(0,p.inv-dt);
+ // A permanent midpoint checkpoint makes the long stage fairer on later attempts.
+ if(checkpoint===0&&p.x>=1180){checkpoint=1220;spawnBurst(checkpoint,226,'#8fffc1',14);beep(760,.12)}
  for(const g of gems){if(!g.got&&p.x<g.x+8&&p.x+p.w>g.x-4&&p.y<g.y+8&&p.y+p.h>g.y-4){g.got=true;score+=100;levelGems++;spawnBurst(g.x,g.y,'#68fff0');beep(650+levelGems*12,.05);hud()}}
- for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt;if(e.x<e.min||e.x+e.w>e.max){e.vx*=-1;e.x=clamp(e.x,e.min,e.max-e.w)}
+ for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt*(1+Math.min(level-1,5)*.12);if(e.x<e.min||e.x+e.w>e.max){e.vx*=-1;e.x=clamp(e.x,e.min,e.max-e.w)}
  const overlap=p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y;
  if(overlap&&p.vy>35&&p.y+p.h-e.y<9){e.alive=false;p.vy=-205;score+=200;spawnBurst(e.x+7,e.y,'#c28aff',12);beep(190,.08);hud()}
  else if(overlap&&p.inv<=0){p.inv=1.35;respawn();return}}
@@ -82,6 +85,8 @@ function drawWorld(t){
  for(const g of gems)if(!g.got){const bob=reduced.matches?0:Math.sin(t*.005+g.phase)*2;ctx.fillStyle='#2b7eaa';ctx.fillRect(g.x-4,g.y-4+bob,12,12);ctx.fillStyle='#76fff0';ctx.fillRect(g.x-2,g.y-5+bob,8,10);ctx.fillStyle='#eaffff';ctx.fillRect(g.x,g.y-4+bob,3,5)}
  // enemy slimes with simple pixel shading
  for(const e of enemies)if(e.alive){ctx.fillStyle='#513b86';ctx.fillRect(e.x,e.y+4,e.w,e.h-4);ctx.fillStyle='#b18af0';ctx.fillRect(e.x+2,e.y,e.w-4,e.h-3);ctx.fillStyle='#f3e9ff';ctx.fillRect(e.x+3,e.y+5,3,3);ctx.fillRect(e.x+9,e.y+5,3,3);ctx.fillStyle='#29214b';ctx.fillRect(e.x+4,e.y+6,2,2);ctx.fillRect(e.x+10,e.y+6,2,2)}
+ // Midpoint checkpoint flag changes color after activation.
+ ctx.fillStyle=checkpoint?'#8fffc1':'#e5d8a3';ctx.fillRect(1210,207,3,41);ctx.fillStyle=checkpoint?'#8fffc1':'#8a9aaf';ctx.fillRect(1213,207,15,10);
  // goal flag
  ctx.fillStyle='#e5d8a3';ctx.fillRect(goal.x,goal.y,3,70);ctx.fillStyle='#ffcf66';ctx.fillRect(goal.x+3,goal.y,24,15);ctx.fillStyle='#fff1b3';ctx.fillRect(goal.x+3,goal.y,9,5);
  drawPlayer(t);

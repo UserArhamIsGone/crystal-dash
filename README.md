@@ -8,7 +8,7 @@ A browser-first, side-scrolling platform game with a retro 16-bit console-era pr
 - **Jump:** Z, Space, or Up
 - **Pause:** P, Escape, or the Pause button
 - **Touch:** on-screen left, right, and jump buttons
-- **Gamepad:** left stick / D-pad to move; A button to jump
+- **Gamepad:** left stick / D-pad to move; A or D-pad Up to jump
 
 Collect crystals, jump across floating platforms, stomp slimes from above, avoid touching enemies from the side, and reach the golden flag at the end of the stage. Falling or taking a hit costs one life.
 
@@ -18,7 +18,7 @@ Collect crystals, jump across floating platforms, stomp slimes from above, avoid
 - Pixel-art tile platforms, parallax mountains, clouds, and scenery
 - Platform physics with gravity, variable jump height, coyote time, and jump buffering
 - Patrol enemies that can be stomped
-- Collectible crystals, score, lives, checkpoints, and stage progression
+- Collectible crystals, score, lives, a midpoint checkpoint, and increasingly challenging stage progression
 - Keyboard, touch, and gamepad input
 - Best-score persistence through localStorage and optional IndexedDB
 - Responsive layout and reduced-motion support
