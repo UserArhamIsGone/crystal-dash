@@ -19,7 +19,8 @@ on:
 
 permissions:
   contents: read
- njobs:
+
+jobs:
   compile:
     runs-on: ubuntu-latest
     steps:
@@ -37,5 +38,5 @@ permissions:
         uses: actions/upload-artifact@v4
         with:
           name: crystal-dash-teavm-wasm
-          path: build/generated/teavm
+          path: build/
           if-no-files-found: warn
