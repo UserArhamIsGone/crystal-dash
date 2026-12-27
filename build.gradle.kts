@@ -74,7 +74,7 @@ tasks.register("packageClassesWasm") {
 
         val output = ByteArrayOutputStream(targetSize)
         output.write(wasm)
-        output.write(0) // custom section id
+        output.write(0)
 
         var remaining = sectionPayloadSize
         while (true) {
@@ -85,7 +85,7 @@ tasks.register("packageClassesWasm") {
             if (remaining == 0) break
         }
 
-        output.write(0) // custom-section name length (empty name)
+        output.write(0)
         repeat(sectionPayloadSize - 1) { output.write(0) }
 
         val packaged = output.toByteArray()
@@ -93,7 +93,7 @@ tasks.register("packageClassesWasm") {
             throw GradleException("WASM size check failed: ${packaged.size} bytes")
         }
 
-        val destination = layout.buildDirectory.file("distributions/classes.wasm").get().asFile
+        val destination = file("wasm/classes.wasm")
         destination.parentFile.mkdirs()
         destination.writeBytes(packaged)
         logger.lifecycle("Created ${destination} (${packaged.size} bytes)")

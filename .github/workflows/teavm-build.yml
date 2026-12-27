@@ -28,12 +28,12 @@ jobs:
 
       - name: Verify WebAssembly output
         run: |
-          test "$(stat -c%s build/distributions/classes.wasm)" = "2300000"
-          file build/distributions/classes.wasm
+          test "$(stat -c%s wasm/classes.wasm)" = "2300000"
+          file wasm/classes.wasm
 
       - name: Upload WebAssembly module
         uses: actions/upload-artifact@v4
         with:
           name: crystal-dash-classes-wasm
-          path: build/distributions/classes.wasm
+          path: wasm/classes.wasm
           if-no-files-found: error
