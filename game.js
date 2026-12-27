@@ -2,7 +2,7 @@
   const canvas = document.getElementById('game');
   // Render at a deliberately low resolution, then scale up for crisp 16-bit-style pixels.\n  canvas.width = 450;\n  canvas.height = 280;\n  const ctx = canvas.getContext('2d');\n  ctx.scale(0.5, 0.5);
   const $ = id => document.getElementById(id);
-  const W = canvas.width, H = canvas.height;
+  const W = 900, H = 560;
   const overlay = $('overlay');
   const keys = new Set();
   let state = 'menu', score = 0, collected = 0, lives = 3, level = 1, best = Number(localStorage.getItem('crystalDashBest') || 0);
