@@ -6,7 +6,7 @@ A browser-first, side-scrolling platform game with a retro 16-bit console-era pr
 
 - **Run:** Left / Right arrows or A / D
 - **Jump:** Z, Space, or Up
-- **Pause:** P, Escape, or the Pause button
+- **Pause:** P, Escape, or the Pause button\n- **Fullscreen:** Full Screen button\n- **Debug overlay:** F3 (shows live FPS and Java 21 TeaVM build target)
 - **Touch:** on-screen left, right, and jump buttons
 - **Gamepad:** left stick / D-pad to move; A or D-pad Up to jump
 
@@ -21,7 +21,7 @@ Collect crystals, jump across floating platforms, stomp slimes from above, avoid
 - Collectible crystals, score, lives, a midpoint checkpoint, and increasingly challenging stage progression
 - Keyboard, touch, and gamepad input
 - Best-score persistence through localStorage and optional IndexedDB
-- Responsive layout and reduced-motion support
+- Live FPS counter, F3 debug panel, and fullscreen mode\n- Responsive layout and reduced-motion support
 
 ## Run
 

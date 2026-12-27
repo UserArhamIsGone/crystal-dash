@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id);
 const VW=450,VH=280,WORLD=2700,TILE=16,GRAVITY=900;
 canvas.width=VW;canvas.height=VH;ctx.imageSmoothingEnabled=false;
 const keys=new Set(),touch=new Set();
-let state='menu',level=1,score=0,lives=3,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;
+let state='menu',level=1,score=0,lives=3,best=0,last=0,frameId=0,camera=0,shake=0,soundOn=true,audio=null;\nlet fps=0,fpsFrames=0,fpsElapsed=0,debugVisible=false;
 let player,platforms=[],gems=[],enemies=[],particles=[],goal=null,checkpoint=0,levelGems=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rand=(a,b)=>a+Math.random()*(b-a);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -103,13 +103,13 @@ function drawPlayer(t){const p=player;if(!p)return;ctx.save();ctx.translate(Math
  ctx.fillStyle='#e04e68';ctx.fillRect(p.face>0?0:9,9,5,3);ctx.fillRect(p.face>0?4:3,11,5,2);
  ctx.restore()}
 function draw(t){ctx.clearRect(0,0,VW,VH);ctx.save();if(shake&&!reduced.matches)ctx.translate(rand(-shake,shake),rand(-shake,shake));drawWorld(t);for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.fillRect(p.x-camera,p.y,3,3)}ctx.globalAlpha=1;ctx.restore();if(state==='paused'){ctx.fillStyle='#111a3dcc';ctx.fillRect(0,0,VW,VH);ctx.fillStyle='#fff4d6';ctx.font='bold 20px monospace';ctx.textAlign='center';ctx.fillText('PAUSED',VW/2,VH/2);ctx.textAlign='left'}}
-function frame(t){const dt=Math.min(Math.max((t-last)/1000,0),.033);last=t;if(state==='playing')update(dt);draw(t);frameId=requestAnimationFrame(frame)}
-function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){togglePause();return}keys.add(k)});
+function frame(t){const rawDt=Math.max((t-last)/1000,0);const dt=Math.min(rawDt,.033);last=t;if(rawDt>0){fpsFrames++;fpsElapsed+=rawDt;if(fpsElapsed>=.5){fps=Math.round(fpsFrames/fpsElapsed);fpsFrames=0;fpsElapsed=0;const counter=$('fpsCounter');if(counter)counter.textContent=fps+' FPS'}}if(state==='playing')update(dt);draw(t);frameId=requestAnimationFrame(frame)}
+function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }\nfunction toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}\nasync function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }\nfunction updateFullscreenButton(){const active=!!document.fullscreenElement;$('fullscreenBtn').textContent=active?'EXIT FULLSCREEN':'FULL SCREEN';$('fullscreenBtn').setAttribute('aria-pressed',String(active));}
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(document.fullscreenElement&&k==='escape')return;togglePause();return}keys.add(k)});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));window.addEventListener('blur',()=>{keys.clear();touch.clear()});
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir==='up'?'jump':b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.add(dir)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>b.addEventListener(type,e=>{e.preventDefault();touch.delete(dir)}))});
 $('startBtn').addEventListener('click',()=>state==='won'?nextLevel():start());
-$('pauseBtn')?.addEventListener('click',togglePause);
+$('pauseBtn')?.addEventListener('click',togglePause);\n$('fullscreenBtn')?.addEventListener('click',toggleFullscreen);\n$('debugToggle')?.addEventListener('click',toggleDebug);\ndocument.addEventListener('fullscreenchange',updateFullscreenButton);
 $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ Sound: On':'♫ Sound: Off';$('soundBtn').setAttribute('aria-pressed',String(soundOn));if(soundOn)beep()});
 window.addEventListener('crystaldashdbready',async()=>{try{const s=await window.CrystalDashDB.get('scores','best');if(s&&s.value>best){best=s.value;hud()}}catch{}});
 readBest();player={x:28,y:190,w:12,h:20,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,inv:0};buildWorld();draw(0);frameId=requestAnimationFrame(t=>{last=t;frame(t)});
