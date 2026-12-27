@@ -1,6 +1,6 @@
 (() => {
   const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
+  // Render at a deliberately low resolution, then scale up for crisp 16-bit-style pixels.\n  canvas.width = 450;\n  canvas.height = 280;\n  const ctx = canvas.getContext('2d');\n  ctx.scale(0.5, 0.5);
   const $ = id => document.getElementById(id);
   const W = canvas.width, H = canvas.height;
   const overlay = $('overlay');
