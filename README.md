@@ -1,39 +1,28 @@
-# Crystal Dash
+# Crystal Dash — 16-bit Platform Adventure
 
-A browser-first pixel-art arcade game. Open `index.html` locally or publish the repository root with GitHub Pages. No runtime package manager or external game framework is required.
+A browser-first, side-scrolling platform game with a retro 16-bit console-era presentation.
 
 ## Play
 
-- Move with **WASD**, **arrow keys**, touch controls, or a gamepad left stick.
-- Collect every crystal to clear the arena.
-- Avoid the slimes; collisions cost one life.
-- Press **Space** or **Escape**, or use the Pause button.
-- Each new level adds crystals and faster enemies.
-- Your best score is saved locally, with IndexedDB as an additional save path.
+- **Run:** Left / Right arrows or A / D
+- **Jump:** Z, Space, or Up
+- **Pause:** P, Escape, or the Pause button
+- **Touch:** on-screen left, right, and jump buttons
+- **Gamepad:** left stick / D-pad to move; A button to jump
 
-## Runtime
+Collect crystals, jump across floating platforms, stomp slimes from above, avoid touching enemies from the side, and reach the golden flag at the end of the stage. Falling or taking a hit costs one life.
 
-- `index.html` — accessible game layout and controls
-- `style.css` — responsive pixel-art interface
-- `game.js` — deterministic frame-step gameplay, input, collision, scoring, particles, and progression
-- `wasm/engine.js` — optional WebAssembly module loader with per-module fallback
-- `wasm/` — WebAssembly modules and matching WAT source files
-- `wasm/classes.wasm` — TeaVM-generated WebAssembly GC artifact packaged to 2,300,000 bytes by the build
-- `local-storage/database.js` — IndexedDB initialization and persistence
-- `local-storage/*.json` — IndexedDB store descriptors
+## Features
 
-The game remains playable if optional WebAssembly modules or IndexedDB are unavailable. JavaScript provides the gameplay fallback.
+- Side-scrolling camera and multi-screen level
+- Pixel-art tile platforms, parallax mountains, clouds, and scenery
+- Platform physics with gravity, variable jump height, coyote time, and jump buffering
+- Patrol enemies that can be stomped
+- Collectible crystals, score, lives, checkpoints, and stage progression
+- Keyboard, touch, and gamepad input
+- Best-score persistence through localStorage and optional IndexedDB
+- Responsive layout and reduced-motion support
 
-## Optional Java / TeaVM build
+## Run
 
-Requires JDK 21 and Gradle 8.14.3. Run:
-
-```sh
-gradle --no-configuration-cache packageClassesWasm
-```
-
-The GitHub Actions workflow verifies the generated file at `wasm/classes.wasm` is exactly 2,300,000 bytes and uploads it as an artifact. The padded custom section is size metadata/padding, not extra gameplay code.
-
-## Accessibility
-
-Keyboard focus indicators, semantic button labels, live HUD values, touch controls, and reduced-motion preferences are included.
+Open `index.html` in a modern browser or publish the repository root with GitHub Pages. The gameplay runs in JavaScript; optional WebAssembly modules load independently and are not required to play.

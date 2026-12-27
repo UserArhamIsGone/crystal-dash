@@ -1,72 +1,22 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#100d2b">
-  <meta name="description" content="A colorful pixel-art arcade adventure. Collect crystals, dodge slimes, and beat your best score in Crystal Dash.">
-  <meta name="color-scheme" content="dark">
-  <title>Crystal Dash — Pixel Arcade</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <main class="shell">
-    <header class="topbar">
-      <a class="brand" href="./" aria-label="Crystal Dash home"><span class="brand-gem" aria-hidden="true">◆</span> CRYSTAL DASH</a>
-      <div class="top-actions"><span class="chip">PIXEL ARCADE</span><button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">♫ Sound: On</button></div>
-    </header>
-    <section class="game-layout" aria-label="Crystal Dash game">
-      <div class="game-column">
-        <div class="hud" aria-live="polite">
-          <div><small>CRYSTALS</small><strong id="score">0 <i>/ 10</i></strong></div>
-          <div><small>LEVEL</small><strong id="level">01</strong></div>
-          <div><small>ENERGY</small><strong id="lives" class="hearts">♥ ♥ ♥</strong></div>
-          <div><small>BEST</small><strong id="best">0</strong></div>
-        </div>
-        <div class="stage-wrap">
-          <canvas id="game" width="900" height="560" role="img" aria-label="Pixel-art Crystal Dash arena. Move with the keyboard, touch pad, or game controller."></canvas>
-          <div id="overlay" class="overlay">
-            <div class="overlay-card">
-              <div class="eyebrow">A LITTLE ARCADE ADVENTURE</div>
-              <div class="hero-gem" aria-hidden="true">◆</div>
-              <h1 id="overlayTitle">Crystal Dash</h1>
-              <p id="overlayText">Collect every crystal, dodge the slimes, and make it to the next level.</p>
-              <button id="startBtn" class="primary-btn" type="button">START GAME <span aria-hidden="true">→</span></button>
-              <div class="key-hint">MOVE WITH <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> OR ARROW KEYS</div>
-            </div>
-          </div>
-        </div>
-        <div class="game-actions"><button id="pauseBtn" class="secondary-btn" type="button">PAUSE</button><span>SPACE / ESC TO PAUSE</span></div>
-        <div class="mobile-controls" aria-label="Touch movement controls">
-          <button data-dir="up" type="button" aria-label="Move up">▲</button>
-          <div><button data-dir="left" type="button" aria-label="Move left">◀</button><button data-dir="down" type="button" aria-label="Move down">▼</button><button data-dir="right" type="button" aria-label="Move right">▶</button></div>
-        </div>
-        <div class="below-stage"><span><b class="dot"></b> READY FOR ADVENTURE?</span><span>TIP: KEEP MOVING TO AVOID THE SLIMES</span></div>
-      </div>
-      <aside class="side-panel">
-        <div class="panel-block">
-          <div class="panel-kicker">YOUR MISSION</div>
-          <h2>Gather the<br><em>crystals.</em></h2>
-          <p>Find every glowing crystal in the arena. Each level adds faster slimes and more crystals.</p>
-          <div class="mission-row"><span class="mini-gem" aria-hidden="true">◆</span><span>Crystal collected</span><b>+100</b></div>
-          <div class="mission-row"><span class="mini-slime" aria-hidden="true">●</span><span>Slime collision</span><b class="danger">−1 life</b></div>
-        </div>
-        <div class="panel-block controls-block">
-          <div class="panel-kicker">CONTROLS</div>
-          <div class="control-line"><span>Move</span><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div></div>
-          <div class="control-line"><span>Move</span><div><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd></div></div>
-          <div class="control-line"><span>Pause</span><kbd>SPACE</kbd> <kbd>ESC</kbd></div>
-          <p class="controller-note">Gamepad left stick supported</p>
-        </div>
-        <div class="quote-card"><span aria-hidden="true">✦</span><p>“A quick dash can make all the difference.”</p><small>— THE CRYSTAL KEEPER</small></div>
-      </aside>
-    </section>
-    <footer>CRYSTAL DASH <span>•</span> BUILT FOR FUN <span>•</span> PIXEL ARCADE EDITION</footer>
-  </main>
-  <script src="wasm/engine.js" defer></script>
-  <script type="module" src="local-storage/database.js"></script>
-  <script src="game.js" defer></script>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#283f78"><meta name="description" content="Crystal Dash: a 16-bit-inspired side-scrolling platform adventure. Jump across platforms, stomp slimes, and collect crystals.">
+<meta name="color-scheme" content="dark"><title>Crystal Dash — 16-bit Platform Adventure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="style.css">
+</head><body><main class="shell">
+<header class="topbar"><a class="brand" href="./" aria-label="Crystal Dash home"><span class="brand-gem" aria-hidden="true">◆</span> CRYSTAL DASH</a><div class="top-actions"><span class="chip">16-BIT PLATFORMER</span><button id="soundBtn" class="icon-btn" type="button" aria-label="Toggle sound" aria-pressed="true">♫ Sound: On</button></div></header>
+<section class="game-layout" aria-label="Crystal Dash platform game"><div class="game-column">
+<div class="hud" aria-live="polite"><div><small>SCORE</small><strong id="score">0 <i>PTS</i></strong></div><div><small>STAGE</small><strong id="level">01</strong></div><div><small>ENERGY</small><strong id="lives" class="hearts">♥ ♥ ♥</strong></div><div><small>BEST</small><strong id="best">0</strong></div></div>
+<div class="stage-wrap"><canvas id="game" width="450" height="280" role="img" aria-label="Side-scrolling platform game. Run, jump between platforms, collect crystals, stomp slimes and reach the flag."></canvas>
+<div id="overlay" class="overlay"><div class="overlay-card"><div class="eyebrow">A 16-BIT CRYSTAL QUEST</div><div class="hero-gem" aria-hidden="true">◆</div><h1 id="overlayTitle">Crystal Dash</h1><p id="overlayText">Run, jump across floating platforms, collect crystals and reach the golden flag!</p><button id="startBtn" class="primary-btn" type="button">START ADVENTURE <span aria-hidden="true">→</span></button><div class="key-hint">MOVE <kbd>←</kbd><kbd>→</kbd> &nbsp; JUMP <kbd>Z</kbd> / <kbd>SPACE</kbd></div></div></div></div>
+<div class="game-actions"><button id="pauseBtn" class="secondary-btn" type="button">PAUSE</button><span>SPACE / P TO PAUSE · Z TO JUMP</span></div>
+<div class="mobile-controls platform-controls" aria-label="Touch game controls"><button data-dir="left" type="button" aria-label="Move left">◀</button><button data-dir="right" type="button" aria-label="Move right">▶</button><button data-dir="up" type="button" aria-label="Jump">▲ JUMP</button></div>
+<div class="below-stage"><span><b class="dot"></b> WORLD 1 — CRYSTAL MEADOWS</span><span>STOMP SLIMES · FIND THE FLAG</span></div>
+</div><aside class="side-panel">
+<div class="panel-block"><div class="panel-kicker">YOUR QUEST</div><h2>Jump into<br><em>adventure.</em></h2><p>Explore a scrolling pixel world, leap between floating platforms, and gather every crystal you can find.</p><div class="mission-row"><span class="mini-gem">◆</span><span>Crystal collected</span><b>+100</b></div><div class="mission-row"><span class="mini-slime">●</span><span>Stomp a slime</span><b>+200</b></div></div>
+<div class="panel-block controls-block"><div class="panel-kicker">CONTROLS</div><div class="control-line"><span>Run</span><div><kbd>←</kbd><kbd>→</kbd></div></div><div class="control-line"><span>Jump</span><div><kbd>Z</kbd><kbd>SPACE</kbd><kbd>↑</kbd></div></div><div class="control-line"><span>Pause</span><kbd>P</kbd></div><p class="controller-note">Gamepad left stick + A button</p></div>
+<div class="quote-card"><span>✦</span><p>“Every platform leads to a new discovery.”</p><small>— THE CRYSTAL KEEPER</small></div></aside></section>
+<footer>CRYSTAL DASH <span>•</span> 16-BIT PLATFORM ADVENTURE <span>•</span> PIXEL ART EDITION</footer></main>
+<script src="wasm/engine.js" defer></script><script type="module" src="local-storage/database.js"></script><script src="game.js" defer></script>
+</body></html>
