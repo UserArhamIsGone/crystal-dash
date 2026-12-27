@@ -1,0 +1,15 @@
+{
+  "id": "player-state",
+  "version": 1,
+  "keyPath": "id",
+  "autoIncrement": false,
+  "description": "Crystal Dash IndexedDB store: player-state",
+  "indexes": [
+    {
+      "name": "updatedAt",
+      "keyPath": "updatedAt",
+      "unique": false
+    }
+  ],
+  "durability": "relaxed"
+}

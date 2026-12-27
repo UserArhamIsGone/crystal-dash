@@ -31,3 +31,10 @@ You can also open `index.html` locally in a modern browser.
 - `game.js` — gameplay, rendering, controls, and progression
 
 Made for fun.
+
+## WebAssembly and IndexedDB
+
+- `wasm/` contains 17 compiled WebAssembly modules (`.wasm`) and their matching WebAssembly Text (`.wat`) sources. The browser loader initializes the modules without a build step.
+- `local-storage/` contains 81 JSON store descriptors plus the IndexedDB bootstrap. The browser creates the database and its object stores on first launch.
+- Best-score data is saved in IndexedDB, with `localStorage` retained as a compatibility fallback.
+- WebAssembly Text files are source files; the browser loads the compiled `.wasm` binaries.

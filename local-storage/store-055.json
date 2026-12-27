@@ -1,0 +1,15 @@
+{
+  "id": "mailbox",
+  "version": 1,
+  "keyPath": "id",
+  "autoIncrement": false,
+  "description": "Crystal Dash IndexedDB store: mailbox",
+  "indexes": [
+    {
+      "name": "updatedAt",
+      "keyPath": "updatedAt",
+      "unique": false
+    }
+  ],
+  "durability": "relaxed"
+}

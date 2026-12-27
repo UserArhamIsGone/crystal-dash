@@ -1,0 +1,15 @@
+{
+  "id": "level-cache",
+  "version": 1,
+  "keyPath": "id",
+  "autoIncrement": false,
+  "description": "Crystal Dash IndexedDB store: level-cache",
+  "indexes": [
+    {
+      "name": "updatedAt",
+      "keyPath": "updatedAt",
+      "unique": false
+    }
+  ],
+  "durability": "relaxed"
+}
