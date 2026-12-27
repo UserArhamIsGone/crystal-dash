@@ -153,6 +153,31 @@ function drawPlayer(t){
  ctx.fillStyle='#e8b58c';ctx.fillRect(facing?13:1,14,2,3);
  ctx.restore();
 }
+function draw(t){
+ ctx.setTransform(1,0,0,1,0,0);
+ if(player)drawWorld(t);
+ else{ctx.fillStyle='#283f78';ctx.fillRect(0,0,VW,VH)}
+ if(state==='paused'){
+  ctx.fillStyle='#111a3dcc';ctx.fillRect(0,0,VW,VH);
+  ctx.fillStyle='#fff4d6';ctx.textAlign='center';ctx.font='16px monospace';ctx.fillText('PAUSED',VW/2,VH/2);
+  ctx.textAlign='start';
+ }
+}
+function frame(t){
+ const dt=Math.min(Math.max((t-last)/1000,0),.033);
+ last=t;
+ if(state==='playing')update(dt);
+ draw(t);
+ fpsFrames++;
+ fpsElapsed+=dt;
+ if(fpsElapsed>=.5){
+  fps=Math.round(fpsFrames/fpsElapsed);
+  fpsFrames=0;fpsElapsed=0;
+  $('fpsCounter').textContent=fps+' FPS';
+  $('debugFps').textContent=String(fps);
+ }
+ frameId=requestAnimationFrame(frame);
+}
 function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if(state==='paused'){state='playing';last=performance.now()} }
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
 async function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }
