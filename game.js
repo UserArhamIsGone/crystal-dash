@@ -18,7 +18,7 @@ function overlay(title,msg,button){$('overlayTitle').textContent=title;$('overla
 function saveBest(){try{localStorage.setItem('crystalDashBest',String(best))}catch{}window.CrystalDashDB?.put('scores',{id:'best',value:best,updatedAt:Date.now()}).catch(()=>{})}
 function rect(x,y,w,h,type){platforms.push({x,y,w,h,type})}
 function gem(x,y){gems.push({x,y,got:false,phase:rand(0,6)})}
-function enemy(x,y,min,max){enemies.push({x,y,w:14,h:13,vx:rand(24,38),min,max,alive:true,phase:rand(0,6)})}
+function enemy(x,y,min,max){enemies.push({x,y,w:14,h:13,vx:rand(24,42)*(Math.random()<.5?-1:1),turnTimer:rand(.5,2.2),alive:true,phase:rand(0,6)})}
 function buildWorld(){
  platforms=[];gems=[];enemies=[];particles=[];lavaDamageTimer=0;
  lavaPits=[{x:260,w:42},{x:650,w:44},{x:1010,w:44},{x:1480,w:46},{x:1900,w:44}];
@@ -72,7 +72,7 @@ function update(dt){
  // A permanent midpoint checkpoint makes the long stage fairer on later attempts.
  if(checkpoint===0&&p.x>=1180){checkpoint=1220;spawnBurst(checkpoint,226,'#8fffc1',14);beep(760,.12)}
  for(const g of gems){if(!g.got&&p.x<g.x+8&&p.x+p.w>g.x-4&&p.y<g.y+8&&p.y+p.h>g.y-4){g.got=true;score+=100;levelGems++;spawnBurst(g.x,g.y,'#68fff0');beep(650+levelGems*12,.05);hud()}}
- for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt*(1+Math.min(level-1,5)*.12);if(e.x<e.min||e.x+e.w>e.max){e.vx*=-1;e.x=clamp(e.x,e.min,e.max-e.w)}
+ for(const e of enemies){if(!e.alive)continue;e.turnTimer-=dt;if(e.turnTimer<=0){if(Math.random()<.72)e.vx*=-1;e.vx=Math.sign(e.vx||1)*rand(22,48);e.turnTimer=rand(.7,2.8)}e.x+=e.vx*dt*(1+Math.min(level-1,5)*.12);if(e.x<0||e.x+e.w>WORLD){e.vx*=-1;e.x=clamp(e.x,0,WORLD-e.w)}
  // Enemies that reach a lava pool are defeated immediately and cannot hurt the player.
  const inLava=lavaPits.some(h=>e.x+e.w>h.x&&e.x<h.x+h.w&&e.y+e.h>240&&e.y<252);
  if(inLava){e.alive=false;spawnBurst(e.x+e.w/2,e.y+e.h/2,'#ff7435',10);beep(105,.06,'sawtooth');continue}
