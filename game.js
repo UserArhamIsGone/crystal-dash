@@ -130,11 +130,14 @@ function drawWorld(t){
  drawPlayer(t);
  ctx.restore();
  // Keep the canvas HUD out of the normal layout; the page header already shows health.
- // In fullscreen, draw the complete five-heart HUD directly on the canvas.
+ // In fullscreen, use three separate rows so inventory text never overlaps the ten hearts.
  if(document.fullscreenElement){
- ctx.fillStyle='#111a3de8';ctx.fillRect(7,7,190,34);ctx.fillStyle='#fff4d6';ctx.font='8px monospace';ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,17);
- for(let i=0;i<10;i++)drawHeart(12+i*17,22,i<lives);
- ctx.fillStyle='#fff4d6';ctx.font='7px monospace';ctx.fillText('SWORD '+(inventory.sword?'X':'-')+'  SPEED '+inventory.speed+'  FOOD '+(inventory.chicken+inventory.bread),104,31);
+ ctx.fillStyle='#111a3de8';ctx.fillRect(7,7,252,62);
+ ctx.fillStyle='#fff4d6';ctx.font='8px monospace';
+ ctx.fillText('GEMS '+levelGems+'   '+(gems.length-levelGems)+' LEFT',12,18);
+ for(let i=0;i<10;i++)drawHeart(12+i*17,25,i<lives);
+ ctx.fillStyle='#c8d8ee';ctx.font='6px monospace';
+ ctx.fillText('SWORD '+(inventory.sword?'X':'-')+'   SPEED '+inventory.speed+'   FOOD '+(inventory.chicken+inventory.bread),12,58);
  }
 }
 function drawHeart(x,y,full){
@@ -204,7 +207,7 @@ function togglePause(){if(state==='playing'){state='paused';keys.clear()}else if
 function toggleDebug(){debugVisible=!debugVisible;$('debugPanel').classList.toggle('hidden',!debugVisible);$('debugToggle').setAttribute('aria-pressed',String(debugVisible));}
 async function toggleFullscreen(){try{if(!document.fullscreenElement){await $('stageWrap').requestFullscreen();}else{await document.exitFullscreen();}}catch(error){console.warn('Fullscreen request was not available:',error)} }
 function updateFullscreenButton(){const active=!!document.fullscreenElement;$('fullscreenBtn').textContent=active?'EXIT FULLSCREEN':'FULL SCREEN';$('fullscreenBtn').setAttribute('aria-pressed',String(active));}
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(k==='escape'&&closeChestNotice())return;if(document.fullscreenElement&&k==='escape')return;togglePause();return}if(k==='enter'&&!e.repeat){if(closeChestNotice()){e.preventDefault();return}}if(!e.repeat&&k==='x'&&inventory.sword&&player){swordUntil=performance.now()+220;const target=enemies.find(m=>m.alive&&Math.abs((m.x+7)-(player.x+player.w/2))<27&&Math.abs(m.y-player.y)<22&&(player.face>0?m.x>=player.x:m.x<=player.x));if(target){target.alive=false;score+=200;spawnBurst(target.x+7,target.y,'#c28aff',12);hud();beep(240,.08)}}if(!e.repeat&&k==='e'){const chest=nearbyChest();if(chest){openChest(chest);e.preventDefault();return}if($('chestNotice').classList.contains('hidden')&&inventory.speed>0){inventory.speed--;speedTimer=8;beep(780,.12)}}if(!e.repeat&&k==='q'){if(inventory.chicken>0&&lives<5){inventory.chicken--;lives=Math.min(5,lives+2);hud()}else if(inventory.bread>0&&lives<5){inventory.bread--;lives=Math.min(5,lives+1);hud()}}keys.add(k)});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='f3'){e.preventDefault();if(!e.repeat)toggleDebug();return}if(['arrowleft','arrowright','arrowup',' ','z'].includes(k))e.preventDefault();if((k==='escape'||k==='p')&&!e.repeat){if(k==='escape'&&closeChestNotice())return;if(document.fullscreenElement&&k==='escape')return;togglePause();return}if(k==='enter'&&!e.repeat){if(closeChestNotice()){e.preventDefault();return}}if(!e.repeat&&k==='x'&&inventory.sword&&player){swordUntil=performance.now()+220;const target=enemies.find(m=>m.alive&&Math.abs((m.x+7)-(player.x+player.w/2))<27&&Math.abs(m.y-player.y)<22&&(player.face>0?m.x>=player.x:m.x<=player.x));if(target){target.alive=false;score+=200;spawnBurst(target.x+7,target.y,'#c28aff',12);hud();beep(240,.08)}}if(!e.repeat&&k==='e'){const chest=nearbyChest();if(chest){openChest(chest);e.preventDefault();return}if($('chestNotice').classList.contains('hidden')&&inventory.speed>0){inventory.speed--;speedTimer=8;beep(780,.12)}}if(!e.repeat&&k==='q'){if(inventory.chicken>0&&lives<10){inventory.chicken--;lives=Math.min(10,lives+2);hud()}else if(inventory.bread>0&&lives<10){inventory.bread--;lives=Math.min(10,lives+1);hud()}}keys.add(k)});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 canvas.addEventListener('contextmenu',e=>{e.preventDefault();if(!player||state!=='playing')return;const r=canvas.getBoundingClientRect(),wx=(e.clientX-r.left)*VW/r.width+camera,wy=(e.clientY-r.top)*VH/r.height;const chest=chests.find(c=>Math.abs(wx-(c.x+11))<28&&Math.abs(wy-(c.y+9))<27);if(chest)openChest(chest)});window.addEventListener('blur',()=>{keys.clear();touch.clear()});
 document.querySelectorAll('[data-dir]').forEach(b=>{const dir=b.dataset.dir==='up'?'jump':b.dataset.dir;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);touch.add(dir)});['pointerup','pointercancel','lostpointercapture'].forEach(type=>b.addEventListener(type,e=>{e.preventDefault();touch.delete(dir)}))});
