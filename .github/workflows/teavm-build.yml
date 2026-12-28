@@ -31,6 +31,18 @@ jobs:
           test "$(stat -c%s wasm/classes.wasm)" = "2300000"
           file wasm/classes.wasm
 
+      - name: Package all GitHub SVG assets
+        run: |
+          test "$(find assets -type f -name '*.svg' | wc -l)" -eq 204
+          zip -qr crystal-dash-assets.zip assets
+
+      - name: Upload complete SVG asset library
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystal-dash-assets
+          path: crystal-dash-assets.zip
+          if-no-files-found: error
+
       - name: Upload WebAssembly module
         uses: actions/upload-artifact@v4
         with:
