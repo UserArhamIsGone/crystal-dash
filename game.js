@@ -71,6 +71,9 @@ function update(dt){
  if(checkpoint===0&&p.x>=1180){checkpoint=1220;spawnBurst(checkpoint,226,'#8fffc1',14);beep(760,.12)}
  for(const g of gems){if(!g.got&&p.x<g.x+8&&p.x+p.w>g.x-4&&p.y<g.y+8&&p.y+p.h>g.y-4){g.got=true;score+=100;levelGems++;spawnBurst(g.x,g.y,'#68fff0');beep(650+levelGems*12,.05);hud()}}
  for(const e of enemies){if(!e.alive)continue;e.x+=e.vx*dt*(1+Math.min(level-1,5)*.12);if(e.x<e.min||e.x+e.w>e.max){e.vx*=-1;e.x=clamp(e.x,e.min,e.max-e.w)}
+ // Enemies that reach a lava pool are defeated immediately and cannot hurt the player.
+ const inLava=lavaPits.some(h=>e.x+e.w>h.x&&e.x<h.x+h.w&&e.y+e.h>240&&e.y<252);
+ if(inLava){e.alive=false;spawnBurst(e.x+e.w/2,e.y+e.h/2,'#ff7435',10);beep(105,.06,'sawtooth');continue}
  const overlap=p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y;
  if(overlap&&p.vy>35&&p.y+p.h-e.y<9){e.alive=false;p.vy=-205;score+=200;spawnBurst(e.x+7,e.y,'#c28aff',12);beep(190,.08);hud()}
  else if(overlap&&p.inv<=0){p.inv=1.35;respawn();return}}
