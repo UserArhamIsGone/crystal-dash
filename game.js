@@ -29,8 +29,10 @@ function buildWorld(){
  [1690,202,70],[1800,158,68],[1915,196,66],[2090,200,72],[2210,154,70],[2340,190,74],[2490,158,90]]
  .forEach(([x,y,w])=>rect(x,y,w,10,'ledge'));
  for(let x=46;x<2650;x+=rand(94,130)){const y=rand(116,190);gem(x,y)}
- [[260,235,365],[530,235,750],[900,235,1140],[1290,235,1580],[1740,235,1990],[2150,235,2600]]
- .forEach(([x,y,max])=>enemy(x,y,x,max));
+ // Spawn mobs on safe ground rather than directly inside lava pools.
+ [[150,235,105,235],[565,235,545,635],[900,235,875,995],
+  [1370,235,1335,1465],[1780,235,1750,1885],[2250,235,2200,2390]]
+ .forEach(([x,y,min,max])=>enemy(x,y,min,max));
  goal={x:2620,y:178,w:22,h:70};
  checkpoint=0;levelGems=0;chests=[{x:1232,y:230,opened:false},{x:2588,y:230,opened:false}];inventory={sword:false,speed:0,chicken:0,bread:0};speedTimer=0;
 }
