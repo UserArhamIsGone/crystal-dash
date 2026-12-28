@@ -21,10 +21,9 @@ function gem(x,y){gems.push({x,y,got:false,phase:rand(0,6)})}
 function enemy(x,y,min,max){enemies.push({x,y,w:14,h:13,vx:rand(24,38),min,max,alive:true,phase:rand(0,6)})}
 function buildWorld(){
  platforms=[];gems=[];enemies=[];particles=[];lavaDamageTimer=0;
- lavaPits=[{x:390,w:40},{x:780,w:45},{x:1175,w:45},{x:1630,w:45},{x:2025,w:45}];
- // Ground is intentionally interrupted to make jumping and route planning essential.
- rect(0,248,390,32,'ground');rect(430,248,350,32,'ground');rect(825,248,350,32,'ground');
- rect(1220,248,410,32,'ground');rect(1675,248,350,32,'ground');rect(2070,248,630,32,'ground');
+ lavaPits=[{x:260,w:42},{x:650,w:44},{x:1010,w:44},{x:1480,w:46},{x:1900,w:44}];
+ // Keep the ground continuous; lava pools sit visibly on top of the grassy surface.
+ rect(0,248,WORLD,32,'ground');
  [[72,204,72],[190,166,64],[300,205,70],[480,202,76],[590,158,68],[700,194,58],
  [850,204,70],[965,164,70],[1080,204,70],[1240,198,70],[1350,150,70],[1470,190,76],
  [1690,202,70],[1800,158,68],[1915,196,66],[2090,200,72],[2210,154,70],[2340,190,74],[2490,158,90]]
@@ -65,7 +64,7 @@ function update(dt){
    if(p.vy>=0&&onPlatform()){const plat=platforms.filter(q=>p.x+p.w>q.x&&p.x<q.x+q.w&&Math.abs(p.y+p.h-q.y)<2).sort((a,b)=>a.y-b.y)[0];if(plat){p.y=plat.y-p.h;p.vy=0;p.onGround=true;}}
  }else if(p.vy>0){const hit=platforms.filter(q=>p.x+p.w>q.x&&p.x<q.x+q.w&&p.y+p.h<=q.y+8&&p.y+p.h+p.vy*dt>=q.y).sort((a,b)=>a.y-b.y)[0];if(hit){p.y=hit.y-p.h;p.vy=0;p.onGround=true}}else{p.vy=0}
  const lava=lavaPits.find(h=>p.x+p.w>h.x&&p.x<h.x+h.w&&p.y+p.h>=240&&p.y<252);
- if(lava){if(p.y+p.h>244){p.y=244-p.h;p.vy=0;p.onGround=true}lavaDamageTimer+=dt;if(lavaDamageTimer>=.5){const damage=Math.floor(lavaDamageTimer/.5);lavaDamageTimer-=damage*.5;lives=Math.max(0,lives-damage);hud();beep(115,.07,'sawtooth');if(lives<=0){finish(false);return}}}else lavaDamageTimer=0;
+ if(lava){if(p.y+p.h>248){p.y=248-p.h;p.vy=0;p.onGround=true}lavaDamageTimer+=dt;if(lavaDamageTimer>=.5){const damage=Math.floor(lavaDamageTimer/.5);lavaDamageTimer-=damage*.5;lives=Math.max(0,lives-damage);hud();beep(115,.07,'sawtooth');if(lives<=0){finish(false);return}}}else lavaDamageTimer=0;
  if(p.y>VH+100){respawn();return}
  p.x=clamp(p.x,0,WORLD-p.w);p.inv=Math.max(0,p.inv-dt);
  // A permanent midpoint checkpoint makes the long stage fairer on later attempts.
@@ -97,7 +96,7 @@ function drawWorld(t){
  // background scenery
  for(let x=20;x<WORLD;x+=230){ctx.fillStyle='#243c63';ctx.fillRect(x,210,9,38);ctx.fillStyle='#386b62';ctx.fillRect(x-9,194,27,18);ctx.fillStyle='#57906d';ctx.fillRect(x-4,185,17,12)}
  for(const p of platforms)tile(p.x,p.y,p.w,p.h);
- // Animated lava pools fill every ground gap.
+ // Animated lava pools are embedded in the grass surface, not placed in ground gaps.
  for(const h of lavaPits){const x=h.x;ctx.fillStyle='#541b24';ctx.fillRect(x,244,h.w,4);ctx.fillStyle='#e33c20';ctx.fillRect(x,240,h.w,5);ctx.fillStyle='#ff9b28';for(let q=0;q<h.w;q+=12){const wave=Math.round(Math.sin(t*.008+q*.3)*2);ctx.fillRect(x+q,241+wave,7,2);ctx.fillStyle='#ffe06a';ctx.fillRect(x+q+2,240+wave,3,1);ctx.fillStyle='#ff9b28'}ctx.fillStyle='#a92a20';ctx.fillRect(x,247,h.w,1)}
  // gems
  for(const g of gems)if(!g.got){
