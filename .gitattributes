@@ -1,0 +1,4 @@
+# Keep Gradle launchers portable across platforms.
+* text=auto
+gradlew text eol=lf
+gradlew.bat text eol=crlf

@@ -4,7 +4,7 @@ A pixel-art 2D platform game featuring crystal collecting, enemy mobs, lava haza
 
 ## Development
 
-Crystal Dash is developed as a browser-based platformer using HTML, CSS, and JavaScript.
+Crystal Dash is a browser-based platformer using HTML, CSS, and JavaScript.
 
 **Repository:** [UserArhamIsGone/crystal-dash](https://github.com/UserArhamIsGone/crystal-dash)
 
@@ -43,104 +43,105 @@ Crystal Dash is developed as a browser-based platformer using HTML, CSS, and Jav
 
 ## Project Structure
 
-\`\`\`text
+```text
 crystal-dash/
+├── .github/workflows/teavm-build.yml
 ├── assets/
-│   ├── player.svg
-│   ├── heart-full.svg
-│   ├── heart-empty.svg
-│   └── ...
-├── src/
-│   └── main/java/dev/crystaldash/compiler/
-├── wasm/
-│   └── classes.wasm
-├── .github/
-│   └── workflows/
-│       └── teavm-build.yml
+├── buildSrc/
+│   ├── build.gradle.kts
+│   └── src/main/java/dev/crystaldash/gradle/PackageClassesWasm.java
+├── development/DEVELOPMENT.md
+├── gradle/wrapper/
+│   ├── gradle-wrapper.jar
+│   └── gradle-wrapper.properties
+├── gradlew
+├── gradlew.bat
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle.properties
+├── src/main/java/dev/crystaldash/compiler/
+├── wasm/classes.wasm
 ├── index.html
 ├── style.css
 └── game.js
-\`\`\`
-
-## Game Systems
-
-### Player
-
-The player can move, jump, collect crystals, use items, and fight enemies.
-
-### Enemy AI
-
-Enemies wander across the level with changing directions and movement speeds. They can encounter lava and be eliminated by it.
-
-### Lava
-
-Lava pools are positioned along the grassy ground. Contact damages the player and eliminates enemies that touch the hazard.
-
-### Health
-
-The player has ten hearts. Food items can restore health.
-
-### Crystal Collection
-
-Collect crystals to increase the score and progress toward completing the level.
-
-### Treasure Chests
-
-Treasure chests contain useful items, including weapons, food, and speed potions.
+```
 
 ## Development Setup
 
-The browser game can be run by opening \`index.html\` in a modern browser. No Node.js installation is required for the basic browser game.
+The browser game can be run by opening `index.html` in a modern browser. No Node.js installation is required for the basic browser game.
+
+### Requirements
+
+- JDK 21
+- Git (to clone the repository)
+- No separately installed Gradle is required; the Gradle Wrapper downloads the pinned Gradle distribution.
+
+### Gradle Wrapper
+
+The repository includes the standard Gradle Wrapper for Gradle **9.9.4**.
+
+Linux, macOS, and Codespaces:
+
+```bash
+./gradlew --version
+./gradlew clean build
+```
+
+Windows:
+
+```bat
+gradlew.bat --version
+gradlew.bat clean build
+```
+
+The wrapper verifies the Gradle distribution using its SHA-256 checksum. The GitHub Actions workflow also validates the wrapper JAR before building.
 
 ### TeaVM WebAssembly build
 
-The TeaVM build compiles the Java sources in \`src/main/java\` to a WebAssembly GC module.
-
-**Requirements:** JDK 21 and Gradle 9.8.1 or a compatible newer Gradle release.
-
-Build the project:
-
-\`\`\`bash
-gradle clean build
-\`\`\`
+The TeaVM plugin compiles Java sources from `src/main/java` to the WebAssembly GC target. The build packages the result at `wasm/classes.wasm`.
 
 Build only the WebAssembly artifact:
 
-\`\`\`bash
-gradle packageClassesWasm
-\`\`\`
+```bash
+./gradlew packageClassesWasm
+```
 
-The generated TeaVM module is packaged at \`wasm/classes.wasm\`. The packaging task validates the WebAssembly v1 header and keeps the repository artifact at exactly 2,300,000 bytes by appending a valid custom section. This padding does not add executable game features.
+The package target defaults to 2,300,000 bytes. The packaging task validates the WebAssembly v1 header and appends a valid, non-executable custom section to preserve that package size. It does not add executable game features. The packaging logic lives in `buildSrc` as a typed Gradle task so it can be stored in the configuration cache.
 
-The GitHub Actions workflow runs the same Gradle build and verifies the generated artifact.
+To override the target size for a local build, pass:
+
+```bash
+./gradlew packageClassesWasm -PcrystalDash.wasm.targetBytes=2300000
+```
+
+## Gradle Configuration
+
+- `build.gradle.kts`: Java 21 toolchain, TeaVM 0.17.1, WebAssembly packaging, and wrapper task configuration.
+- `buildSrc/`: Configuration-cache-compatible WebAssembly packaging task.
+- `settings.gradle.kts`: Plugin and dependency repositories.
+- `gradle.properties`: Gradle daemon, parallel execution, build cache, and configuration cache settings.
+- `gradle/gradle-daemon-jvm.properties`: Java 21 daemon runtime requirement.
+- `gradle/wrapper/`: Wrapper JAR and checksum-pinned Gradle distribution.
+- `.github/workflows/teavm-build.yml`: Wrapper validation, build, artifact verification, and uploads.
 
 ## Editing the Game
 
 | File | Purpose |
 |---|---|
-| \`game.js\` | Gameplay, physics, enemies, collisions, and game logic |
-| \`style.css\` | Interface styling and responsive layout |
-| \`index.html\` | Main game page and asset loading |
-| \`assets/\` | Game artwork and graphics |
-| \`src/main/java/\` | Java source compiled by TeaVM |
-| \`wasm/\` | WebAssembly resources |
+| `game.js` | Gameplay, physics, enemies, collisions, and game logic |
+| `style.css` | Interface styling and responsive layout |
+| `index.html` | Main game page and asset loading |
+| `assets/` | Game artwork and graphics |
+| `src/main/java/` | Java source compiled by TeaVM |
+| `wasm/` | WebAssembly resources |
 
 ## GitHub Pages
 
 The game is hosted using GitHub Pages.
 
-Every update to the published branch can trigger a new deployment.
-
-Live URL:
-
-https://userarhamisgone.github.io/crystal-dash/
+Live URL: https://userarhamisgone.github.io/crystal-dash/
 
 ## Contributing
-
-When developing Crystal Dash:
 
 - Preserve existing gameplay systems.
 - Keep the pixel-art rendering crisp.
@@ -152,9 +153,7 @@ When developing Crystal Dash:
 
 ## License
 
-Apache License 2.0.
-
-See [LICENSE](LICENSE) for the complete license text.
+Apache License 2.0. See [LICENSE](LICENSE) for the complete license text.
 
 ---
 
