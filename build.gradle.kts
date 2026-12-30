@@ -1,10 +1,15 @@
 import dev.crystaldash.gradle.PackageClassesWasm
+import dev.crystaldash.gradle.VerifySvgAssets
 import org.gradle.api.tasks.compile.JavaCompile
+import org.gradle.api.tasks.javadoc.Javadoc
+import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.wrapper.Wrapper
+import org.gradle.testing.jacoco.tasks.JacocoReport
 
 plugins {
     java
-    id("org.teavm") version "0.17.1"
+    alias(libs.plugins.teavm)
+    jacoco
 }
 
 group = "dev.crystaldash"
@@ -14,11 +19,46 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+    withSourcesJar()
+}
+
+dependencies {
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
 }
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(21)
+}
+
+tasks.withType<Javadoc>().configureEach {
+    options.encoding = "UTF-8"
+    isFailOnError = true
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events("passed", "skipped", "failed")
+    }
+    reports {
+        junitXml.required.set(true)
+        html.required.set(true)
+    }
+}
+
+jacoco {
+    toolVersion = libs.versions.jacoco.get()
+}
+
+tasks.named<JacocoReport>("jacocoTestReport") {
+    dependsOn(tasks.test)
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+        csv.required.set(false)
+    }
 }
 
 teavm.wasmGC {
@@ -43,6 +83,22 @@ tasks.register<PackageClassesWasm>("packageClassesWasm") {
     inputWasm.set(generatedWasm)
     outputWasm.set(packagedWasm)
     targetSize.set(wasmTargetBytes)
+}
+
+tasks.register<VerifySvgAssets>("verifySvgAssets") {
+    group = "verification"
+    description = "Verify the expected SVG asset library is present and non-empty."
+
+    svgDirectory.set(layout.projectDirectory.dir("assets"))
+    expectedCount.set(
+        providers.gradleProperty("crystalDash.svg.expectedCount")
+            .map { it.toInt() }
+            .orElse(204)
+    )
+}
+
+tasks.named("check") {
+    dependsOn("verifySvgAssets", "jacocoTestReport")
 }
 
 tasks.named("build") {

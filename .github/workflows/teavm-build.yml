@@ -31,7 +31,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Compile and package WebAssembly
+      - name: Compile, test, and package WebAssembly
         run: ./gradlew --no-daemon clean build --stacktrace
 
       - name: Verify WebAssembly output
@@ -52,9 +52,7 @@ jobs:
           file wasm/classes.wasm
 
       - name: Package all GitHub SVG assets
-        run: |
-          test "$(find assets -type f -name '*.svg' | wc -l)" -eq 204
-          zip -qr crystal-dash-assets.zip assets
+        run: zip -qr crystal-dash-assets.zip assets
 
       - name: Upload complete SVG asset library
         uses: actions/upload-artifact@v4
@@ -69,3 +67,14 @@ jobs:
           name: crystal-dash-classes-wasm
           path: wasm/classes.wasm
           if-no-files-found: error
+
+      - name: Upload Gradle test and coverage reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystal-dash-test-reports
+          path: |
+            build/reports/tests/test/
+            build/reports/jacoco/test/
+            build/test-results/test/
+          if-no-files-found: warn

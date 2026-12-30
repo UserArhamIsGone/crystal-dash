@@ -49,17 +49,19 @@ crystal-dash/
 ├── assets/
 ├── buildSrc/
 │   ├── build.gradle.kts
-│   └── src/main/java/dev/crystaldash/gradle/PackageClassesWasm.java
+│   └── src/main/java/dev/crystaldash/gradle/
 ├── development/DEVELOPMENT.md
-├── gradle/wrapper/
-│   ├── gradle-wrapper.jar
-│   └── gradle-wrapper.properties
+├── gradle/
+│   ├── libs.versions.toml
+│   ├── gradle-daemon-jvm.properties
+│   └── wrapper/
 ├── gradlew
 ├── gradlew.bat
 ├── build.gradle.kts
 ├── settings.gradle.kts
 ├── gradle.properties
 ├── src/main/java/dev/crystaldash/compiler/
+├── src/test/java/dev/crystaldash/compiler/EngineTest.java
 ├── wasm/classes.wasm
 ├── index.html
 ├── style.css
@@ -96,6 +98,26 @@ gradlew.bat clean build
 
 The wrapper verifies the Gradle distribution using its SHA-256 checksum. The GitHub Actions workflow also validates the wrapper JAR before building.
 
+### Testing and coverage
+
+The project uses JUnit Jupiter 6.1.3 for deterministic Java engine tests and JaCoCo 0.8.16 for coverage reporting.
+
+Run the unit tests:
+
+```bash
+./gradlew test
+```
+
+Run tests and create the coverage report:
+
+```bash
+./gradlew test jacocoTestReport
+```
+
+The HTML coverage report is written to `build/reports/jacoco/test/html/index.html`; the XML report is written to `build/reports/jacoco/test/jacocoTestReport.xml`.
+
+The normal `check` lifecycle runs the tests, generates coverage reports, and verifies the SVG asset library.
+
 ### TeaVM WebAssembly build
 
 The TeaVM plugin compiles Java sources from `src/main/java` to the WebAssembly GC target. The build packages the result at `wasm/classes.wasm`.
@@ -108,21 +130,23 @@ Build only the WebAssembly artifact:
 
 The package target defaults to 2,300,000 bytes. The packaging task validates the WebAssembly v1 header and appends a valid, non-executable custom section to preserve that package size. It does not add executable game features. The packaging logic lives in `buildSrc` as a typed Gradle task so it can be stored in the configuration cache.
 
-To override the target size for a local build, pass:
+Override the output size or SVG count when intentionally changing the project:
 
 ```bash
 ./gradlew packageClassesWasm -PcrystalDash.wasm.targetBytes=2300000
+./gradlew verifySvgAssets -PcrystalDash.svg.expectedCount=204
 ```
 
 ## Gradle Configuration
 
-- `build.gradle.kts`: Java 21 toolchain, TeaVM 0.17.1, WebAssembly packaging, and wrapper task configuration.
-- `buildSrc/`: Configuration-cache-compatible WebAssembly packaging task.
+- `build.gradle.kts`: Java 21 toolchain, TeaVM, JUnit, JaCoCo, and build lifecycle wiring.
+- `gradle/libs.versions.toml`: Central versions for TeaVM, JUnit, and JaCoCo.
+- `buildSrc/`: Configuration-cache-compatible WASM packaging and SVG verification tasks.
 - `settings.gradle.kts`: Plugin and dependency repositories.
 - `gradle.properties`: Gradle daemon, parallel execution, build cache, and configuration cache settings.
 - `gradle/gradle-daemon-jvm.properties`: Java 21 daemon runtime requirement.
 - `gradle/wrapper/`: Wrapper JAR and checksum-pinned Gradle distribution.
-- `.github/workflows/teavm-build.yml`: Wrapper validation, build, artifact verification, and uploads.
+- `.github/workflows/teavm-build.yml`: Wrapper validation, tests, build, artifact verification, and report uploads.
 
 ## Editing the Game
 
@@ -133,6 +157,7 @@ To override the target size for a local build, pass:
 | `index.html` | Main game page and asset loading |
 | `assets/` | Game artwork and graphics |
 | `src/main/java/` | Java source compiled by TeaVM |
+| `src/test/java/` | Java engine regression tests |
 | `wasm/` | WebAssembly resources |
 
 ## GitHub Pages
@@ -147,7 +172,7 @@ Live URL: https://userarhamisgone.github.io/crystal-dash/
 - Keep the pixel-art rendering crisp.
 - Avoid unnecessary external dependencies.
 - Maintain keyboard and Makey Makey compatibility.
-- Test enemy movement and hazard collisions.
+- Add regression tests when changing Java engine behavior.
 - Ensure new assets load correctly.
 - Keep the game playable in fullscreen.
 
