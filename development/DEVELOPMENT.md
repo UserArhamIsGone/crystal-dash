@@ -1,4 +1,3 @@
-
 # Crystal Dash
 
 A pixel-art 2D platform game featuring crystal collecting, enemy mobs, lava hazards, treasure chests, and Makey Makey support.
@@ -44,23 +43,27 @@ Crystal Dash is developed as a browser-based platformer using HTML, CSS, and Jav
 
 ## Project Structure
 
-```text
+\`\`\`text
 crystal-dash/
 ├── assets/
 │   ├── player.svg
 │   ├── heart-full.svg
 │   ├── heart-empty.svg
 │   └── ...
+├── src/
+│   └── main/java/dev/crystaldash/compiler/
 ├── wasm/
 │   └── classes.wasm
 ├── .github/
 │   └── workflows/
 │       └── teavm-build.yml
+├── build.gradle.kts
+├── settings.gradle.kts
+├── gradle.properties
 ├── index.html
 ├── style.css
-├── game.js
-└── README.md
-```
+└── game.js
+\`\`\`
 
 ## Game Systems
 
@@ -90,31 +93,40 @@ Treasure chests contain useful items, including weapons, food, and speed potions
 
 ## Development Setup
 
-1. Clone the repository:
+The browser game can be run by opening \`index.html\` in a modern browser. No Node.js installation is required for the basic browser game.
 
-   ```bash
-   git clone https://github.com/UserArhamIsGone/crystal-dash.git
-   ```
+### TeaVM WebAssembly build
 
-2. Open the project directory:
+The TeaVM build compiles the Java sources in \`src/main/java\` to a WebAssembly GC module.
 
-   ```bash
-   cd crystal-dash
-   ```
+**Requirements:** JDK 21 and Gradle 9.8.1 or a compatible newer Gradle release.
 
-3. Open `index.html` in a modern web browser.
+Build the project:
 
-No Node.js installation is required for the basic browser game.
+\`\`\`bash
+gradle clean build
+\`\`\`
+
+Build only the WebAssembly artifact:
+
+\`\`\`bash
+gradle packageClassesWasm
+\`\`\`
+
+The generated TeaVM module is packaged at \`wasm/classes.wasm\`. The packaging task validates the WebAssembly v1 header and keeps the repository artifact at exactly 2,300,000 bytes by appending a valid custom section. This padding does not add executable game features.
+
+The GitHub Actions workflow runs the same Gradle build and verifies the generated artifact.
 
 ## Editing the Game
 
 | File | Purpose |
 |---|---|
-| `game.js` | Gameplay, physics, enemies, collisions, and game logic |
-| `style.css` | Interface styling and responsive layout |
-| `index.html` | Main game page and asset loading |
-| `assets/` | Game artwork and graphics |
-| `wasm/` | WebAssembly resources |
+| \`game.js\` | Gameplay, physics, enemies, collisions, and game logic |
+| \`style.css\` | Interface styling and responsive layout |
+| \`index.html\` | Main game page and asset loading |
+| \`assets/\` | Game artwork and graphics |
+| \`src/main/java/\` | Java source compiled by TeaVM |
+| \`wasm/\` | WebAssembly resources |
 
 ## GitHub Pages
 

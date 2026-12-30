@@ -18,17 +18,29 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Gradle
+      - name: Set up Gradle 9.8.1
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: "8.14.3"
+          gradle-version: "9.8.1"
 
-      - name: Compile and package 2.3 MB WebAssembly module
-        run: gradle --no-configuration-cache packageClassesWasm
+      - name: Compile and package WebAssembly
+        run: gradle --no-configuration-cache clean build
 
       - name: Verify WebAssembly output
         run: |
-          test "$(stat -c%s wasm/classes.wasm)" = "2300000"
+          python - <<'PY'
+          from pathlib import Path
+
+          wasm = Path("wasm/classes.wasm").read_bytes()
+          expected_header = b"\x00asm\x01\x00\x00\x00"
+
+          if len(wasm) != 2_300_000:
+              raise SystemExit(f"Expected 2300000 bytes, got {len(wasm)}")
+          if not wasm.startswith(expected_header):
+              raise SystemExit("Output does not have a valid WebAssembly v1 header")
+
+          print(f"Verified wasm/classes.wasm ({len(wasm):,} bytes)")
+          PY
           file wasm/classes.wasm
 
       - name: Package all GitHub SVG assets

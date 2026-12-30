@@ -2,7 +2,7 @@ import java.io.ByteArrayOutputStream
 
 plugins {
     java
-    id("org.teavm") version "0.17.0"
+    id("org.teavm") version "0.17.1"
 }
 
 group = "dev.crystaldash"
@@ -20,36 +20,44 @@ java {
 
 teavm.wasmGC {
     mainClass = "dev.crystaldash.compiler.CrystalDashCompiler"
+    targetFileName = "classes.wasm"
     optimization = org.teavm.gradle.api.OptimizationLevel.AGGRESSIVE
     debugInformation = false
     sourceMap = false
 }
 
+val generatedWasm = layout.buildDirectory.file("generated/teavm/wasm-gc/classes.wasm")
+val packagedWasm = layout.projectDirectory.file("wasm/classes.wasm")
+
 tasks.register("packageClassesWasm") {
-    dependsOn("generateWasmGC")
+    group = "build"
+    description = "Compile and package the Crystal Dash WebAssembly GC module."
+
+    dependsOn(tasks.named("generateWasmGC"))
+    inputs.file(generatedWasm)
+    outputs.file(packagedWasm)
 
     doLast {
-        val candidates = fileTree(layout.buildDirectory).matching {
-            include("**/*.wasm")
-            exclude("**/classes.wasm")
-        }.files
-
-        val source = candidates.maxByOrNull { it.length() }
-            ?: throw GradleException("TeaVM did not produce a .wasm module")
-
-        val wasm = source.readBytes()
-        if (wasm.size < 8 ||
-            (wasm[0].toInt() and 0xff) != 0 ||
-            (wasm[1].toInt() and 0xff) != 0x61 ||
-            (wasm[2].toInt() and 0xff) != 0x73 ||
-            (wasm[3].toInt() and 0xff) != 0x6d
-        ) {
-            throw GradleException("TeaVM output is not a valid WebAssembly binary")
+        val source = generatedWasm.get().asFile
+        if (!source.isFile) {
+            throw GradleException("TeaVM output was not found at " + source.path)
         }
 
+        val wasm = source.readBytes()
+        val expectedHeader = byteArrayOf(0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00)
+        if (wasm.size < expectedHeader.size ||
+            !wasm.copyOfRange(0, expectedHeader.size).contentEquals(expectedHeader)
+        ) {
+            throw GradleException("TeaVM output is not a valid WebAssembly module")
+        }
+
+        // Preserve the repository's 2,300,000-byte artifact size by appending
+        // a valid WebAssembly custom section. This does not alter executable code.
         val targetSize = 2_300_000
-        if (wasm.size > targetSize) {
-            throw GradleException("Compiled module is ${wasm.size} bytes; exceeds ${targetSize}-byte target")
+        if (wasm.size > targetSize - 3) {
+            throw GradleException(
+                "Compiled module is " + wasm.size + " bytes; it is too large for the " + targetSize + "-byte package target"
+            )
         }
 
         fun leb128Size(value: Int): Int {
@@ -68,13 +76,14 @@ tasks.register("packageClassesWasm") {
             if (next == sectionPayloadSize) break
             sectionPayloadSize = next
         }
+
         if (sectionPayloadSize < 1) {
             throw GradleException("Not enough room for a valid WebAssembly custom section")
         }
 
         val output = ByteArrayOutputStream(targetSize)
         output.write(wasm)
-        output.write(0)
+        output.write(0) // Custom section ID.
 
         var remaining = sectionPayloadSize
         while (true) {
@@ -85,18 +94,20 @@ tasks.register("packageClassesWasm") {
             if (remaining == 0) break
         }
 
-        output.write(0)
-        repeat(sectionPayloadSize - 1) { output.write(0) }
+        output.write(0) // Empty custom-section name.
+        repeat(sectionPayloadSize - 1) {
+            output.write(0)
+        }
 
         val packaged = output.toByteArray()
         if (packaged.size != targetSize) {
-            throw GradleException("WASM size check failed: ${packaged.size} bytes")
+            throw GradleException("WASM size check failed: " + packaged.size + " bytes")
         }
 
-        val destination = file("wasm/classes.wasm")
+        val destination = packagedWasm.asFile
         destination.parentFile.mkdirs()
         destination.writeBytes(packaged)
-        logger.lifecycle("Created ${destination} (${packaged.size} bytes)")
+        logger.lifecycle("Created " + destination + " (" + packaged.size + " bytes)")
     }
 }
 

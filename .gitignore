@@ -1,0 +1,13 @@
+# Gradle caches and generated build output
+.gradle/
+build/
+
+# Local TeaVM configuration
+teavm-local.properties
+
+# Compiled Java output
+*.class
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
