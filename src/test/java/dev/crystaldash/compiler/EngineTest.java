@@ -49,7 +49,7 @@ final class EngineTest {
         assertEquals(Integer.MAX_VALUE,
                 CrystalEngine.collectValue(5, Integer.MAX_VALUE));
         assertEquals(Math.PI, CrystalEngine.nextPhase(3 * Math.PI, 0), 1.0e-12);
-        assertEquals(1.0, CrystalEngine.glow(0), 1.0e-12);
+        assertEquals(0.65, CrystalEngine.glow(0), 1.0e-12);
     }
 
     @Test

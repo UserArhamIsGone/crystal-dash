@@ -1,13 +1,10 @@
 import dev.crystaldash.gradle.PackageClassesWasm
 import dev.crystaldash.gradle.VerifySvgAssets
-import org.gradle.api.tasks.compile.JavaCompile
-import org.gradle.api.tasks.javadoc.Javadoc
-import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.wrapper.Wrapper
-import org.gradle.testing.jacoco.tasks.JacocoReport
 
 plugins {
     java
+    checkstyle
     alias(libs.plugins.teavm)
     jacoco
 }
@@ -27,39 +24,23 @@ dependencies {
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release.set(21)
-}
-
-tasks.withType<Javadoc>().configureEach {
-    options.encoding = "UTF-8"
-    isFailOnError = true
-}
-
-tasks.withType<Test>().configureEach {
-    useJUnitPlatform()
-    testLogging {
-        events("passed", "skipped", "failed")
-    }
-    reports {
-        junitXml.required.set(true)
-        html.required.set(true)
-    }
+checkstyle {
+    toolVersion = libs.versions.checkstyle.get()
+    configFile = rootProject.file("config/checkstyle/checkstyle.xml")
+    maxWarnings = 0
+    isIgnoreFailures = false
 }
 
 jacoco {
     toolVersion = libs.versions.jacoco.get()
 }
 
-tasks.named<JacocoReport>("jacocoTestReport") {
-    dependsOn(tasks.test)
-    reports {
-        xml.required.set(true)
-        html.required.set(true)
-        csv.required.set(false)
-    }
-}
+// Keep language compilation, tests, coverage, and style rules in separate
+// Kotlin Gradle scripts so each build concern has a clear home.
+apply(from = "gradle/java.gradle.kts")
+apply(from = "gradle/testing.gradle.kts")
+apply(from = "gradle/coverage.gradle.kts")
+apply(from = "gradle/quality.gradle.kts")
 
 teavm.wasmGC {
     mainClass = "dev.crystaldash.compiler.CrystalDashCompiler"

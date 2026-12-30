@@ -50,9 +50,14 @@ crystal-dash/
 ├── buildSrc/
 │   ├── build.gradle.kts
 │   └── src/main/java/dev/crystaldash/gradle/
+├── config/checkstyle/checkstyle.xml
 ├── development/DEVELOPMENT.md
 ├── gradle/
+│   ├── coverage.gradle.kts
+│   ├── java.gradle.kts
 │   ├── libs.versions.toml
+│   ├── quality.gradle.kts
+│   ├── testing.gradle.kts
 │   ├── gradle-daemon-jvm.properties
 │   └── wrapper/
 ├── gradlew
@@ -96,57 +101,68 @@ gradlew.bat --version
 gradlew.bat clean build
 ```
 
-The wrapper verifies the Gradle distribution using its SHA-256 checksum. The GitHub Actions workflow also validates the wrapper JAR before building.
+The wrapper verifies the Gradle distribution using its SHA-256 checksum.
 
-### Testing and coverage
+### Testing and code quality
 
-The project uses JUnit Jupiter 6.1.3 for deterministic Java engine tests and JaCoCo 0.8.16 for coverage reporting.
+The project uses JUnit Jupiter 6.1.3 for regression tests, JaCoCo 0.8.16 for test coverage, and Checkstyle 14.6.0 for Java source checks.
 
-Run the unit tests:
+Run the tests:
 
 ```bash
 ./gradlew test
 ```
 
-Run tests and create the coverage report:
+Run Checkstyle:
 
 ```bash
-./gradlew test jacocoTestReport
+./gradlew checkstyleMain checkstyleTest
 ```
 
-The HTML coverage report is written to `build/reports/jacoco/test/html/index.html`; the XML report is written to `build/reports/jacoco/test/jacocoTestReport.xml`.
+Generate coverage:
 
-The normal `check` lifecycle runs the tests, generates coverage reports, and verifies the SVG asset library.
+```bash
+./gradlew coverage
+```
+
+The HTML coverage report is written to `build/reports/jacoco/test/html/index.html`. Test reports are written to `build/reports/tests/test/`.
+
+The normal `check` lifecycle runs tests, Checkstyle, coverage generation, and SVG asset verification.
 
 ### TeaVM WebAssembly build
 
 The TeaVM plugin compiles Java sources from `src/main/java` to the WebAssembly GC target. The build packages the result at `wasm/classes.wasm`.
 
-Build only the WebAssembly artifact:
-
 ```bash
 ./gradlew packageClassesWasm
 ```
 
-The package target defaults to 2,300,000 bytes. The packaging task validates the WebAssembly v1 header and appends a valid, non-executable custom section to preserve that package size. It does not add executable game features. The packaging logic lives in `buildSrc` as a typed Gradle task so it can be stored in the configuration cache.
+The package target defaults to 2,300,000 bytes. The packaging task validates the WebAssembly v1 header and appends a valid, non-executable custom section to preserve that package size. The padding does not add executable game features.
 
-Override the output size or SVG count when intentionally changing the project:
+### Individual verification tasks
 
 ```bash
-./gradlew packageClassesWasm -PcrystalDash.wasm.targetBytes=2300000
-./gradlew verifySvgAssets -PcrystalDash.svg.expectedCount=204
+./gradlew verifySvgAssets
+./gradlew check
+./gradlew clean build
 ```
 
-## Gradle Configuration
+The SVG verification task expects 204 non-empty SVG files by default. Set `-PcrystalDash.svg.expectedCount=...` when the asset library intentionally changes.
 
-- `build.gradle.kts`: Java 21 toolchain, TeaVM, JUnit, JaCoCo, and build lifecycle wiring.
-- `gradle/libs.versions.toml`: Central versions for TeaVM, JUnit, and JaCoCo.
+## Gradle Configuration Files
+
+- `build.gradle.kts`: Main project plugins, versions, Java targets, and task wiring.
+- `gradle/libs.versions.toml`: Central dependency and tool versions.
+- `gradle/java.gradle.kts`: Java compiler and Javadoc configuration.
+- `gradle/testing.gradle.kts`: JUnit Platform and test-report settings.
+- `gradle/coverage.gradle.kts`: JaCoCo report and coverage task.
+- `gradle/quality.gradle.kts`: Checkstyle report configuration.
+- `config/checkstyle/checkstyle.xml`: Java import-quality rules.
 - `buildSrc/`: Configuration-cache-compatible WASM packaging and SVG verification tasks.
-- `settings.gradle.kts`: Plugin and dependency repositories.
 - `gradle.properties`: Gradle daemon, parallel execution, build cache, and configuration cache settings.
 - `gradle/gradle-daemon-jvm.properties`: Java 21 daemon runtime requirement.
 - `gradle/wrapper/`: Wrapper JAR and checksum-pinned Gradle distribution.
-- `.github/workflows/teavm-build.yml`: Wrapper validation, tests, build, artifact verification, and report uploads.
+- `.github/workflows/teavm-build.yml`: Wrapper validation, tests, quality checks, artifact verification, and report uploads.
 
 ## Editing the Game
 
@@ -173,6 +189,7 @@ Live URL: https://userarhamisgone.github.io/crystal-dash/
 - Avoid unnecessary external dependencies.
 - Maintain keyboard and Makey Makey compatibility.
 - Add regression tests when changing Java engine behavior.
+- Keep Java imports clean.
 - Ensure new assets load correctly.
 - Keep the game playable in fullscreen.
 
