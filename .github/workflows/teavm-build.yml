@@ -4,11 +4,6 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-    inputs:
-      assets_wasm_url:
-        description: HTTPS URL of the 8.8 MB assets.wasm file
-        required: false
-        type: string
 
 permissions:
   contents: read
@@ -59,52 +54,107 @@ jobs:
           PY
           file wasm/classes.wasm
 
-      - name: Download assets.wasm into assetsURI
-        env:
-          ASSETS_WASM_URL: ${{ inputs.assets_wasm_url || vars.ASSETS_WASM_URL }}
+      - name: Build 8.8 MB assets.wasm bundle
         run: |
-          set -euo pipefail
-          mkdir -p assetsURI
+          python - <<'PY'
+          from io import BytesIO
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
 
-          if [[ -z "${ASSETS_WASM_URL:-}" ]]; then
-            echo "::warning::No assets.wasm URL configured. Set the ASSETS_WASM_URL repository variable or provide assets_wasm_url when manually running this workflow."
-            exit 0
-          fi
+          TARGET_BYTES = 8_800_000
+          ASSET_DIR = Path("assets")
+          OUTPUT = Path("assetsURI/assets.wasm")
+          SECTION_NAME = b"crystal-dash.assets.zip"
+          WASM_HEADER = bytes((0, 97, 115, 109, 1, 0, 0, 0))
 
-          case "$ASSETS_WASM_URL" in
-            https://*) ;;
-            *)
-              echo "::error::assets.wasm download URL must use HTTPS."
-              exit 1
-              ;;
-          esac
+          def write_uleb128(value: int) -> bytes:
+              encoded = bytearray()
+              while True:
+                  byte = value & 0x7F
+                  value >>= 7
+                  if value:
+                      byte |= 0x80
+                  encoded.append(byte)
+                  if not value:
+                      return bytes(encoded)
 
-          curl --fail --location --silent --show-error \
-            --retry 3 --retry-all-errors \
-            "$ASSETS_WASM_URL" \
-            --output assetsURI/assets.wasm
+          def uleb128_size(value: int) -> int:
+              return len(write_uleb128(value))
 
-          actual_bytes="$(wc -c < assetsURI/assets.wasm | tr -d ' ')"
-          expected_bytes=8800000
+          if not ASSET_DIR.is_dir():
+              raise SystemExit("The assets/ directory is missing.")
 
-          if [[ "$actual_bytes" -ne "$expected_bytes" ]]; then
-            echo "::error::Expected assetsURI/assets.wasm to be $expected_bytes bytes; received $actual_bytes bytes."
-            exit 1
-          fi
+          asset_files = sorted(path for path in ASSET_DIR.rglob("*") if path.is_file())
+          if not asset_files:
+              raise SystemExit("No asset files were found in assets/.")
 
+          archive_buffer = BytesIO()
+          with ZipFile(archive_buffer, "w", compression=ZIP_DEFLATED, compresslevel=9) as archive:
+              for asset in asset_files:
+                  archive.write(asset, asset.relative_to(ASSET_DIR.parent).as_posix())
+          archive_bytes = archive_buffer.getvalue()
+
+          # Embed the ZIP archive in a valid WebAssembly custom section.
+          # Remaining bytes are valid custom-section payload padding.
+          name_field = write_uleb128(len(SECTION_NAME)) + SECTION_NAME
+          payload_without_padding = name_field + archive_bytes
+
+          payload_length = TARGET_BYTES - len(WASM_HEADER) - 1
+          while True:
+              next_length = TARGET_BYTES - len(WASM_HEADER) - 1 - uleb128_size(payload_length)
+              if next_length == payload_length:
+                  break
+              payload_length = next_length
+
+          padding_length = payload_length - len(payload_without_padding)
+          if padding_length < 0:
+              raise SystemExit(
+                  f"Asset archive is too large: {len(archive_bytes):,} bytes; "
+                  f"maximum is {TARGET_BYTES:,} bytes."
+              )
+
+          module = (
+              WASM_HEADER
+              + b"\\x00"
+              + write_uleb128(payload_length)
+              + payload_without_padding
+              + bytes(padding_length)
+          )
+
+          if len(module) != TARGET_BYTES:
+              raise SystemExit(
+                  f"Expected {TARGET_BYTES:,} bytes, generated {len(module):,}."
+              )
+          if not module.startswith(WASM_HEADER):
+              raise SystemExit("Generated file has an invalid WebAssembly header.")
+
+          OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+          OUTPUT.write_bytes(module)
+
+          print(f"Packaged {len(asset_files)} files from assets/")
+          print(f"Compressed asset archive: {len(archive_bytes):,} bytes")
+          print(f"Created {OUTPUT}: {len(module):,} bytes")
+          print("WebAssembly custom section: crystal-dash.assets.zip")
+          PY
+
+      - name: Verify assets.wasm bundle
+        run: |
           python - <<'PY'
           from pathlib import Path
 
-          wasm = Path("assetsURI/assets.wasm").read_bytes()
+          path = Path("assetsURI/assets.wasm")
+          data = path.read_bytes()
           expected_header = bytes((0, 97, 115, 109, 1, 0, 0, 0))
-          if not wasm.startswith(expected_header):
-              raise SystemExit("assetsURI/assets.wasm does not have a valid WebAssembly v1 header")
 
-          print(f"Verified assetsURI/assets.wasm ({len(wasm):,} bytes)")
+          if len(data) != 8_800_000:
+              raise SystemExit(f"Expected 8,800,000 bytes, got {len(data):,}")
+          if not data.startswith(expected_header):
+              raise SystemExit("assetsURI/assets.wasm has an invalid WebAssembly v1 header")
+
+          print(f"Verified {path} ({len(data):,} bytes)")
           PY
 
       - name: Upload assets.wasm module
-        if: hashFiles('assetsURI/assets.wasm') != ''
         uses: actions/upload-artifact@v4
         with:
           name: crystal-dash-assets-wasm
