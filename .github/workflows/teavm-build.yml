@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      assets_wasm_url:
+        description: HTTPS URL of the 8.8 MB assets.wasm file
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -53,6 +58,58 @@ jobs:
           print(f"Verified wasm/classes.wasm ({len(wasm):,} bytes)")
           PY
           file wasm/classes.wasm
+
+      - name: Download assets.wasm into assetsURI
+        env:
+          ASSETS_WASM_URL: ${{ inputs.assets_wasm_url || vars.ASSETS_WASM_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p assetsURI
+
+          if [[ -z "${ASSETS_WASM_URL:-}" ]]; then
+            echo "::warning::No assets.wasm URL configured. Set the ASSETS_WASM_URL repository variable or provide assets_wasm_url when manually running this workflow."
+            exit 0
+          fi
+
+          case "$ASSETS_WASM_URL" in
+            https://*) ;;
+            *)
+              echo "::error::assets.wasm download URL must use HTTPS."
+              exit 1
+              ;;
+          esac
+
+          curl --fail --location --silent --show-error \
+            --retry 3 --retry-all-errors \
+            "$ASSETS_WASM_URL" \
+            --output assetsURI/assets.wasm
+
+          actual_bytes="$(wc -c < assetsURI/assets.wasm | tr -d ' ')"
+          expected_bytes=8800000
+
+          if [[ "$actual_bytes" -ne "$expected_bytes" ]]; then
+            echo "::error::Expected assetsURI/assets.wasm to be $expected_bytes bytes; received $actual_bytes bytes."
+            exit 1
+          fi
+
+          python - <<'PY'
+          from pathlib import Path
+
+          wasm = Path("assetsURI/assets.wasm").read_bytes()
+          expected_header = bytes((0, 97, 115, 109, 1, 0, 0, 0))
+          if not wasm.startswith(expected_header):
+              raise SystemExit("assetsURI/assets.wasm does not have a valid WebAssembly v1 header")
+
+          print(f"Verified assetsURI/assets.wasm ({len(wasm):,} bytes)")
+          PY
+
+      - name: Upload assets.wasm module
+        if: hashFiles('assetsURI/assets.wasm') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: crystal-dash-assets-wasm
+          path: assetsURI/assets.wasm
+          if-no-files-found: error
 
       - name: Package all GitHub SVG assets
         run: zip -qr crystal-dash-assets.zip assets
