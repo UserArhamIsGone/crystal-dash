@@ -1,7 +1,7 @@
 import org.gradle.testing.jacoco.tasks.JacocoReport
 
 tasks.named<JacocoReport>("jacocoTestReport") {
-    dependsOn(tasks.test)
+    dependsOn("test")
     reports {
         xml.required.set(true)
         html.required.set(true)
