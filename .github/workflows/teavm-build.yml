@@ -115,7 +115,7 @@ jobs:
 
           module = (
               WASM_HEADER
-              + b"\\x00"
+              + b"\x00"
               + write_uleb128(payload_length)
               + payload_without_padding
               + bytes(padding_length)
